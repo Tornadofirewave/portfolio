@@ -15,7 +15,7 @@ function scrollToArticlePosition(top: number, smooth: boolean) {
   const distance = end - start;
 
   if (!smooth || Math.abs(distance) < 2) {
-    window.scrollTo(0, end);
+    window.scrollTo({ top: end, behavior: "instant" });
     return Promise.resolve();
   }
 
@@ -25,7 +25,7 @@ function scrollToArticlePosition(top: number, smooth: boolean) {
     function frame(time: number) {
       const progress = Math.min(1, (time - startedAt) / duration);
       const eased = progress * progress * (3 - 2 * progress);
-      window.scrollTo(0, start + distance * eased);
+      window.scrollTo({ top: start + distance * eased, behavior: "instant" });
       if (progress < 1) requestAnimationFrame(frame);
       else resolve();
     }
@@ -35,11 +35,13 @@ function scrollToArticlePosition(top: number, smooth: boolean) {
 }
 
 export async function transitionArticle(
+  direction: "open" | "return",
   stage: HTMLElement,
   from: HTMLElement,
   source: HTMLElement,
   showDestination: () => ArticleDestination,
 ) {
+  const opening = direction === "open";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const bounds = source.getBoundingClientRect();
   const shouldMoveThumbnail =
@@ -76,17 +78,19 @@ export async function transitionArticle(
     destination = showDestination();
     destination.view.inert = true;
     destination.view.style.opacity = "0";
-    await scrollToArticlePosition(destination.scrollTop, !reducedMotion);
+    await scrollToArticlePosition(destination.scrollTop, opening && !reducedMotion);
 
     if (flight) {
       const target = destination.thumbnail.getBoundingClientRect();
       destination.thumbnail.style.visibility = "hidden";
-      animations.push(flight.animate([
+      const thumbnailMotion = flight.animate([
         { transform: "none" },
         {
           transform: `translate(${target.left - bounds.left}px, ${target.top - bounds.top}px) scale(${target.width / bounds.width}, ${target.height / bounds.height})`,
         },
-      ], { duration: 340, easing: easeOut, fill: "forwards" }));
+      ], { duration: 340, easing: easeOut, fill: "forwards" });
+      animations.push(thumbnailMotion);
+      if (!opening) await thumbnailMotion.finished;
     }
 
     animations.push(destination.view.animate([{ opacity: 0 }, { opacity: 1 }], {

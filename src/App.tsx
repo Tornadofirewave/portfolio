@@ -282,7 +282,7 @@ export default function Portfolio() {
     closeTagPicker();
 
     try {
-      await transitionArticle(stage, from, thumbnail, () => {
+      await transitionArticle("open", stage, from, thumbnail, () => {
         flushSync(() => setActiveArticle(article));
         const view = detailViewRef.current!;
         return {
@@ -308,7 +308,7 @@ export default function Portfolio() {
 
     articleTransitioning.current = true;
     try {
-      await transitionArticle(stage, from, thumbnail, () => {
+      await transitionArticle("return", stage, from, thumbnail, () => {
         flushSync(() => setActiveArticle(null));
         return {
           view,
