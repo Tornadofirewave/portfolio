@@ -12,7 +12,7 @@ export type Discipline = (typeof disciplines)[number];
 export type ArticleSection = {
   heading: string;
   videoId?: string;
-  passages: readonly (string | readonly string[])[];
+  passages: readonly (string | readonly string[] | { subheading: string })[];
 };
 
 type ArticleQuote = {
@@ -40,7 +40,7 @@ const articles: readonly PortfolioArticle[] = [
     title: "Building Flamebound’s Parry Mechanic",
     date: "2026-11-26",
     description:
-      "Flamebound began with the parrying mechanic from Expedition 33. As a big fan of the series, I wanted to watch my friend play through it. However, during his playthrough, he expressed dissatisfaction with the parrying mechanic. So, I gave myself the task to figure out why, and to try to make something even better!",
+      "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. I wanted to figure out why and see if I could make the reward feel better.",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792389770042-0967b1d9-4f28-4169-b49a-f28c1fff9f05.png",
     tags: ["Design", "Programming", "UI/UX"],
@@ -54,32 +54,21 @@ const articles: readonly PortfolioArticle[] = [
         heading: "Early Stages",
         videoId: "RUonvoHhEhk",
         passages: [
-          "Parrying began with two basic concepts:",
-          [
-            "Deflect an enemy’s attack by pressing a button at the right time.",
-            "Be able to counterattack after parrying all of the enemy’s attacks.",
-          ],
-          "In the footage, the mage flashes yellow when the player has to parry. Then, once the player parries the incoming damage, they enter a state of counterattacking. During this state, the player mashes the parry button to rapidly attack the enemy, dealing more damage the more they attack. However, to ensure game balance, the damage gained begins to fall off the more they press the button.",
-          "The addition of mashing the button resolves an issue I found within my friend’s user experience. My friend felt like the reward of completing a parry in Expedition 33 was lackluster, due to the counterattack not requiring any input from the player. So, my solution was to make the player mash, to give them the sensation of catching an enemy off guard and go all in.",
+          "I wanted a successful parry to earn the player something to do. In the first prototype, the mage flashes yellow when it’s time to parry. Deflect every hit in the enemy’s attack and you get a chance to counter.",
+          "My friend had found Expedition 33’s automatic counterattack underwhelming. In Flamebound, you mash the parry button to go all in while the enemy is off guard. Each press adds a little less damage than the last, keeping the counterattack in balance.",
         ],
       },
       {
         heading: "Middle Stages",
         videoId: "LB05QYl8paE",
         passages: [
-          "Hurray, we got it working! But, I feel like I’m parrying wet noodles? How do I make this feel better? And, can I make this mechanic even better somehow…?",
-          "First, I began watching videos from GDC talks and Game Maker’s Toolkit, a popular game development YouTube channel. That built my foundational understanding of the effects necessary to make actions feel impactful, and the importance that those effects translated directly to what the player actively does.",
-          "Then, I began studying Expedition 33’s parry system as a case study. By simply watching and rewatching short clips with close attention to detail, I learned the various tricks they used to make parrying feel powerful and punchy, and applied the following effects to Flamebound’s parrying system:",
-          [
-            "Hitstop",
-            "Layered SFX",
-            "Chromatic Aberration",
-            "Visual Distortion",
-            "Particles",
-          ],
-          "These effects, in tandem, created the punchy and powerful sensations I envisioned for Flamebound. However, while parrying felt good now, there was an additional level of depth that emerged during this period that took Flamebound to a truly fun experience. Taking a page out of Expedition 33’s book, I also added a slow-mo effect that occurs as the player enters the counterattack phase, giving the player just a moment to register what they have to do.",
-          "Each party member was assigned their own parry keybind. So, if an attack comes towards one party member, the player has to understand which party member is being attacked and press an according key. This introduces three keybinds the player must manage during the duration of parrying, and makes each party member hold physical space in the player’s mind. This made them more identifiable, not only as characters, but as game mechanics.",
-          "However, this introduced new challenges. The player’s mind has to understand what attack is targeting who, so I built out a visual language that many people register in less than a second. Color. With each party member designed and glowing a distinct color during the parry window, players were able to effectively understand which character they had to parry for in an attack. To further help players understand the parry window, I added a minor tick SFX to indicate the moment the window opens, alongside having projectiles travel at a certain speed to allow the player to register the incoming attacks.",
+          "Hurray, we got it working! But why did it feel like I was parrying wet noodles?",
+          { subheading: "Making parries feel punchy" },
+          "I watched GDC talks and Game Maker’s Toolkit, then replayed short clips from Expedition 33 to see what made each parry feel weighty. I used hitstop, layered sound effects, chromatic aberration, visual distortion, and particles to make the impact of a successful parry feel immediate.",
+          "I also slowed the game down briefly at the start of the counterattack, giving players a moment to switch from defending to attacking.",
+          { subheading: "Showing who needs to parry" },
+          "Each of the three party members got their own parry key. Players now had to read who was being attacked as well as when to press the key.",
+          "I gave each character a distinct glow color during their parry window. A quiet tick tells players when the window opens, and I tuned projectile speed to give them time to recognize the attack and react.",
         ],
       },
       {
@@ -87,15 +76,15 @@ const articles: readonly PortfolioArticle[] = [
         videoId: "8o6o0l4QMxE",
         passages: [
           "It’s time to POLISH.",
-          "This begins with fine-tuning the earlier effects mentioned. With this being a pixel art game, and combat to have a really punchy feel, I often strayed closer to the more intensive side with effects. Chromatic aberration, hitstop, billboard particles, visual distortions, screen shake, and progressive SFX. Each parry SFX progressively pitches up to a certain point to give some rewarding feedback to the player. When parrying, the camera experiences chromatic aberration, and paired with screen shake really gives a weight to each attack. Billboard particles that angle themselves based on the direction the attack came from. Hitstop with each parry giving a moment for the impact to register. Distortions around the player to give some physical weight in the environment of the attack. And the finishing touch? Each effect scales based on how much the attack would deal to the player, heavier attacks giving higher effects than lighter ones to make enemies seem even more daunting.",
-          "However, a common issue we came across before this stage was that players often forgot what they were supposed to do while entering the counterattack phase. So, I added two indicators: omni-directional billboard particles on the slow-mo counterattack activation and text that states the enemy is caught off guard. These unique indicators resolved the issue of playtesters forgetting they could counterattack after successfully parrying a full attack.",
+          "I scaled the parry effects with the damage the attack would have dealt, so stopping a heavy hit feels heavier than stopping a light one. The parry sound also rises in pitch with each successive deflection, up to a cap.",
+          "Playtesters sometimes forgot they could counterattack after parrying a full attack. I added a burst of particles as the slowdown kicks in and a message saying the enemy is caught off guard. That made it clearer when it was time to go on the offensive.",
         ],
       },
       {
         heading: "Extension: Defense Is The Best Offense",
         videoId: "3oUg5H8LhnA",
         passages: [
-          "So, a coup-de-grace to the parrying mechanic. Another feature of Flamebound is the Collaboration skill, allowing party members to work together to execute a powerful attack. These attacks are irregular from normal skills. Instead of requiring the player to do a set of QTEs, I decided to make a partner skill that recalls the player’s skills of parrying. A character throws a projectile, and the projectile begins to bounce off the enemy. The player parries the object again and again, the object gaining speed, with each bounce dealing higher and higher damage. Upon bouncing enough, the projectile bounces away, marking the end of the attack. If the player misses a parry, the attack ends early.",
+          "I used parrying in a Collaboration skill, where party members team up for an attack. One character throws a projectile that ricochets off the enemy. Each time you parry it back, it moves faster and hits harder. The attack ends after enough bounces, or early if you miss a parry.",
         ],
       },
     ],

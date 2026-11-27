@@ -187,15 +187,21 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
               allowFullScreen
             />
           )}
-          {section.passages.map((passage, index) =>
-            typeof passage === "string" ? (
-              <p key={index}>{passage}</p>
-            ) : (
+          {section.passages.map((passage, index) => {
+            if (typeof passage === "string") {
+              return <p key={index}>{passage}</p>;
+            }
+
+            if ("subheading" in passage) {
+              return <h4 key={index}>{passage.subheading}</h4>;
+            }
+
+            return (
               <ul key={index}>
                 {passage.map((item) => <li key={item}>{item}</li>)}
               </ul>
-            ),
-          )}
+            );
+          })}
         </section>
       ))}
     </div>
