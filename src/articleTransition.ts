@@ -50,9 +50,21 @@ export async function transitionArticle(
   const flight = shouldMoveThumbnail ? source.cloneNode(true) as HTMLElement : null;
   let destination: ArticleDestination | undefined;
   const animations: Animation[] = [];
+  let transitionScrollTop = window.scrollY;
+  let returnInterrupted = false;
+
+  function handleReturnScroll() {
+    if (returnInterrupted || window.scrollY === transitionScrollTop) return;
+
+    returnInterrupted = true;
+    for (const animation of animations) {
+      if (animation.playState === "running") animation.finish();
+    }
+  }
 
   stage.style.minHeight = `${from.offsetHeight}px`;
   from.inert = true;
+  if (!opening) window.addEventListener("scroll", handleReturnScroll, { passive: true });
 
   if (flight) {
     flight.classList.add("article-thumbnail-flight");
@@ -75,10 +87,16 @@ export async function transitionArticle(
     animations.push(fadeOut);
     await fadeOut.finished;
 
+    if (!opening) handleReturnScroll();
     destination = showDestination();
+    if (!opening) stage.style.removeProperty("min-height");
+    if (returnInterrupted) return;
+
     destination.view.inert = true;
     destination.view.style.opacity = "0";
-    await scrollToArticlePosition(destination.scrollTop, opening && !reducedMotion);
+    const scrolling = scrollToArticlePosition(destination.scrollTop, opening && !reducedMotion);
+    transitionScrollTop = window.scrollY;
+    await scrolling;
 
     if (flight) {
       const target = destination.thumbnail.getBoundingClientRect();
@@ -93,6 +111,7 @@ export async function transitionArticle(
       if (!opening) await thumbnailMotion.finished;
     }
 
+    if (returnInterrupted) return;
     animations.push(destination.view.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: reducedMotion ? 120 : 280,
       easing: easeOut,
@@ -108,6 +127,7 @@ export async function transitionArticle(
 
     await Promise.all(animations.map((animation) => animation.finished));
   } finally {
+    if (!opening) window.removeEventListener("scroll", handleReturnScroll);
     destination?.view.style.removeProperty("opacity");
     destination?.thumbnail.style.removeProperty("visibility");
     source.style.removeProperty("visibility");
