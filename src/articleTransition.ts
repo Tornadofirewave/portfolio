@@ -1,0 +1,120 @@
+type ArticleDestination = {
+  view: HTMLElement;
+  thumbnail: HTMLElement;
+  focus: HTMLElement;
+  scrollTop: number;
+  copy?: HTMLElement;
+};
+
+const easeOut = "cubic-bezier(.22, 1, .36, 1)";
+
+function scrollToArticlePosition(top: number, smooth: boolean) {
+  const start = window.scrollY;
+  const bottom = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const end = Math.max(0, Math.min(top, bottom));
+  const distance = end - start;
+
+  if (!smooth || Math.abs(distance) < 2) {
+    window.scrollTo(0, end);
+    return Promise.resolve();
+  }
+
+  const duration = Math.min(480, 160 + Math.abs(distance) * 0.12);
+  const startedAt = performance.now();
+  return new Promise<void>((resolve) => {
+    function frame(time: number) {
+      const progress = Math.min(1, (time - startedAt) / duration);
+      const eased = progress * progress * (3 - 2 * progress);
+      window.scrollTo(0, start + distance * eased);
+      if (progress < 1) requestAnimationFrame(frame);
+      else resolve();
+    }
+
+    requestAnimationFrame(frame);
+  });
+}
+
+export async function transitionArticle(
+  stage: HTMLElement,
+  from: HTMLElement,
+  source: HTMLElement,
+  showDestination: () => ArticleDestination,
+) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bounds = source.getBoundingClientRect();
+  const shouldMoveThumbnail =
+    !reducedMotion && bounds.width > 0 && bounds.height > 0 &&
+    bounds.bottom > 0 && bounds.top < window.innerHeight;
+  const flight = shouldMoveThumbnail ? source.cloneNode(true) as HTMLElement : null;
+  let destination: ArticleDestination | undefined;
+  const animations: Animation[] = [];
+
+  stage.style.minHeight = `${from.offsetHeight}px`;
+  from.inert = true;
+
+  if (flight) {
+    flight.classList.add("article-thumbnail-flight");
+    flight.setAttribute("aria-hidden", "true");
+    Object.assign(flight.style, {
+      top: `${bounds.top}px`,
+      left: `${bounds.left}px`,
+      width: `${bounds.width}px`,
+      height: `${bounds.height}px`,
+    });
+    stage.append(flight);
+    source.style.visibility = "hidden";
+  }
+
+  try {
+    const fadeOut = from.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: reducedMotion ? 90 : 130,
+      fill: "forwards",
+    });
+    animations.push(fadeOut);
+    await fadeOut.finished;
+
+    destination = showDestination();
+    destination.view.inert = true;
+    destination.view.style.opacity = "0";
+    await scrollToArticlePosition(destination.scrollTop, !reducedMotion);
+
+    if (flight) {
+      const target = destination.thumbnail.getBoundingClientRect();
+      destination.thumbnail.style.visibility = "hidden";
+      animations.push(flight.animate([
+        { transform: "none" },
+        {
+          transform: `translate(${target.left - bounds.left}px, ${target.top - bounds.top}px) scale(${target.width / bounds.width}, ${target.height / bounds.height})`,
+        },
+      ], { duration: 340, easing: easeOut, fill: "forwards" }));
+    }
+
+    animations.push(destination.view.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: reducedMotion ? 120 : 280,
+      easing: easeOut,
+      fill: "both",
+    }));
+
+    if (destination.copy && !reducedMotion) {
+      animations.push(destination.copy.animate([
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ], { duration: 260, delay: 65, easing: easeOut, fill: "both" }));
+    }
+
+    await Promise.all(animations.map((animation) => animation.finished));
+  } finally {
+    destination?.view.style.removeProperty("opacity");
+    destination?.thumbnail.style.removeProperty("visibility");
+    source.style.removeProperty("visibility");
+    stage.style.removeProperty("min-height");
+    flight?.remove();
+    animations.forEach((animation) => animation.cancel());
+    from.inert = false;
+
+    if (destination) {
+      destination.view.inert = false;
+      destination.focus.focus({ preventScroll: true });
+    }
+  }
+}

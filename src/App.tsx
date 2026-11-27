@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { transitionArticle } from "./articleTransition";
 import "./App.css";
 
 const disciplines = [
@@ -62,6 +64,8 @@ const articles: readonly PortfolioArticle[] = [
     tags: ["Design", "Production"],
   },
 ];
+
+const articlesByDate = [...articles].sort((a, b) => b.date.localeCompare(a.date));
 
 const shortcuts = [
   {
@@ -195,6 +199,29 @@ function ThemeIcon({ theme }: { theme: "light" | "dark" }) {
   );
 }
 
+function ArticleThumbnail({ source, expanded = false }: { source: string; expanded?: boolean }) {
+  return (
+    <div className={expanded ? "article-thumbnail article-detail-thumbnail" : "article-thumbnail"}>
+      <img
+        src={source}
+        alt=""
+        decoding="async"
+        onError={(event) => {
+          event.currentTarget.hidden = true;
+        }}
+      />
+    </div>
+  );
+}
+
+function ArticleTags({ tags }: { tags: readonly Discipline[] }) {
+  return (
+    <ul className="article-tags" aria-label="Disciplines">
+      {tags.map((tag) => <li key={tag}>{tag}</li>)}
+    </ul>
+  );
+}
+
 export default function Portfolio() {
   const [query, setQuery] = useState("");
   const [tagQuery, setTagQuery] = useState("");
@@ -202,14 +229,24 @@ export default function Portfolio() {
   const [selectedTags, setSelectedTags] = useState<Discipline[]>([]);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [notice, setNotice] = useState("");
+  const [activeArticle, setActiveArticle] = useState<PortfolioArticle | null>(null);
   const tagSearchRef = useRef<HTMLInputElement>(null);
+  const articleStageRef = useRef<HTMLDivElement>(null);
+  const gridViewRef = useRef<HTMLDivElement>(null);
+  const detailViewRef = useRef<HTMLDivElement>(null);
+  const articleTransitioning = useRef(false);
+  const gridOrigin = useRef<{
+    button: HTMLButtonElement;
+    thumbnail: HTMLElement;
+    viewportTop: number;
+  } | null>(null);
 
   const searchTerm = query.trim().toLowerCase();
   const tagSearchTerm = tagQuery.trim().toLowerCase();
   const matchingTags = disciplines.filter((tag) =>
     tag.toLowerCase().includes(tagSearchTerm),
   );
-  const visibleArticles = articles.filter(
+  const visibleArticles = articlesByDate.filter(
     (article) =>
       article.title.toLowerCase().includes(searchTerm) &&
       selectedTags.every((tag) => article.tags.includes(tag)),
@@ -232,6 +269,58 @@ export default function Portfolio() {
   function returnToTagSearch() {
     tagSearchRef.current?.focus();
     closeTagPicker();
+  }
+
+  async function openArticle(article: PortfolioArticle, button: HTMLButtonElement) {
+    const stage = articleStageRef.current;
+    const from = gridViewRef.current;
+    const thumbnail = button.parentElement?.querySelector<HTMLElement>(".article-thumbnail");
+    if (articleTransitioning.current || !stage || !from || !thumbnail) return;
+
+    articleTransitioning.current = true;
+    gridOrigin.current = { button, thumbnail, viewportTop: button.getBoundingClientRect().top };
+    closeTagPicker();
+
+    try {
+      await transitionArticle(stage, from, thumbnail, () => {
+        flushSync(() => setActiveArticle(article));
+        const view = detailViewRef.current!;
+        return {
+          view,
+          thumbnail: view.querySelector<HTMLElement>(".article-detail-thumbnail")!,
+          focus: view.querySelector<HTMLElement>(".article-detail-title")!,
+          scrollTop: window.scrollY + view.getBoundingClientRect().top - 16,
+          copy: view.querySelector<HTMLElement>(".article-detail-copy")!,
+        };
+      });
+    } finally {
+      articleTransitioning.current = false;
+    }
+  }
+
+  async function closeArticle() {
+    const stage = articleStageRef.current;
+    const from = detailViewRef.current;
+    const view = gridViewRef.current;
+    const origin = gridOrigin.current;
+    const thumbnail = from?.querySelector<HTMLElement>(".article-detail-thumbnail");
+    if (articleTransitioning.current || !stage || !from || !view || !origin || !thumbnail) return;
+
+    articleTransitioning.current = true;
+    try {
+      await transitionArticle(stage, from, thumbnail, () => {
+        flushSync(() => setActiveArticle(null));
+        return {
+          view,
+          thumbnail: origin.thumbnail,
+          focus: origin.button,
+          scrollTop: window.scrollY + origin.button.getBoundingClientRect().top - origin.viewportTop,
+        };
+      });
+    } finally {
+      gridOrigin.current = null;
+      articleTransitioning.current = false;
+    }
   }
 
   async function handleShortcut(
@@ -331,188 +420,224 @@ export default function Portfolio() {
         </section>
 
         <section className="articles-section" aria-label="Portfolio articles">
-          <div className="article-controls">
-            <label className="article-search-field">
-              <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6" />
-                <path d="m15 15 5 5" />
-              </svg>
-              <input
-                className="article-search"
-                type="search"
-                aria-label="Search articles"
-                placeholder="Search articles..."
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
+          <div className="article-stage" ref={articleStageRef}>
+            <div className="article-grid-view" ref={gridViewRef} hidden={activeArticle !== null}>
+              <div className="article-controls">
+                <label className="article-search-field">
+                  <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6" />
+                    <path d="m15 15 5 5" />
+                  </svg>
+                  <input
+                    className="article-search"
+                    type="search"
+                    aria-label="Search articles"
+                    placeholder="Search articles..."
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </label>
 
-            <div
-              className="tag-picker"
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
-                  closeTagPicker();
-                }
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape" && isTagPickerOpen) {
-                  event.preventDefault();
-                  returnToTagSearch();
-                }
-              }}
-            >
-              <div
-                className="tag-field"
-                onClick={(event) => {
-                  if (event.target === event.currentTarget) {
-                    tagSearchRef.current?.focus();
-                    setIsTagPickerOpen(true);
-                  }
-                }}
-              >
-                <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 5h16l-6 7v5l-4 2v-7z" />
-                </svg>
-                {selectedTags.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    className="selected-tag"
-                    aria-label={`Remove ${tag} filter`}
-                    onClick={() => {
-                      toggleTag(tag);
-                      returnToTagSearch();
-                    }}
-                  >
-                    {tag}
-                    <span aria-hidden="true">×</span>
-                  </button>
-                ))}
-                <input
-                  className="tag-search"
-                  type="search"
-                  aria-label="Search discipline tags"
-                  aria-controls="discipline-options"
-                  placeholder="Filter..."
-                  ref={tagSearchRef}
-                  value={tagQuery}
-                  onFocus={() => setIsTagPickerOpen(true)}
-                  onClick={() => setIsTagPickerOpen(true)}
-                  onChange={(event) => {
-                    setTagQuery(event.target.value);
-                    setIsTagPickerOpen(true);
-                  }}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === "Backspace" &&
-                      !tagQuery &&
-                      selectedTags.length > 0 &&
-                      !event.nativeEvent.isComposing
-                    ) {
-                      event.preventDefault();
-                      if (!event.repeat) {
-                        setSelectedTags((current) => current.slice(0, -1));
-                      }
+                <div
+                  className="tag-picker"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      closeTagPicker();
                     }
                   }}
-                />
-              </div>
-              <div
-                className="tag-options"
-                id="discipline-options"
-                role="group"
-                aria-label="Discipline tags"
-                hidden={!isTagPickerOpen}
-              >
-                {matchingTags.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    className="tag-option"
-                    aria-pressed={selectedTags.includes(tag)}
-                    onClick={() => {
-                      toggleTag(tag);
-                      setTagQuery("");
-                      tagSearchRef.current?.focus();
-                    }}
-                  >
-                    <span className="tag-check" aria-hidden="true">✓</span>
-                    {tag}
-                  </button>
-                ))}
-                {matchingTags.length === 0 && (
-                  <p className="tag-empty" role="status">No matching tags.</p>
-                )}
-                {selectedTags.length > 0 && (
-                  <button
-                    type="button"
-                    className="tag-option clear-filters"
-                    onClick={() => {
-                      setSelectedTags([]);
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && isTagPickerOpen) {
+                      event.preventDefault();
                       returnToTagSearch();
+                    }
+                  }}
+                >
+                  <div
+                    className="tag-field"
+                    onClick={(event) => {
+                      if (event.target === event.currentTarget) {
+                        tagSearchRef.current?.focus();
+                        setIsTagPickerOpen(true);
+                      }
                     }}
                   >
-                    Clear filters
-                  </button>
+                    <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 5h16l-6 7v5l-4 2v-7z" />
+                    </svg>
+                    {selectedTags.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        className="selected-tag"
+                        aria-label={`Remove ${tag} filter`}
+                        onClick={() => {
+                          toggleTag(tag);
+                          returnToTagSearch();
+                        }}
+                      >
+                        {tag}
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ))}
+                    <input
+                      className="tag-search"
+                      type="search"
+                      aria-label="Search discipline tags"
+                      aria-controls="discipline-options"
+                      placeholder="Filter..."
+                      ref={tagSearchRef}
+                      value={tagQuery}
+                      onFocus={() => setIsTagPickerOpen(true)}
+                      onClick={() => setIsTagPickerOpen(true)}
+                      onChange={(event) => {
+                        setTagQuery(event.target.value);
+                        setIsTagPickerOpen(true);
+                      }}
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === "Backspace" &&
+                          !tagQuery &&
+                          selectedTags.length > 0 &&
+                          !event.nativeEvent.isComposing
+                        ) {
+                          event.preventDefault();
+                          if (!event.repeat) {
+                            setSelectedTags((current) => current.slice(0, -1));
+                          }
+                        }
+                      }}
+                    />
+                  </div>
+                  <div
+                    className="tag-options"
+                    id="discipline-options"
+                    role="group"
+                    aria-label="Discipline tags"
+                    hidden={!isTagPickerOpen}
+                  >
+                    {matchingTags.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        className="tag-option"
+                        aria-pressed={selectedTags.includes(tag)}
+                        onClick={() => {
+                          toggleTag(tag);
+                          setTagQuery("");
+                          tagSearchRef.current?.focus();
+                        }}
+                      >
+                        <span className="tag-check" aria-hidden="true">✓</span>
+                        {tag}
+                      </button>
+                    ))}
+                    {matchingTags.length === 0 && (
+                      <p className="tag-empty" role="status">No matching tags.</p>
+                    )}
+                    {selectedTags.length > 0 && (
+                      <button
+                        type="button"
+                        className="tag-option clear-filters"
+                        onClick={() => {
+                          setSelectedTags([]);
+                          returnToTagSearch();
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="article-grid">
+                <p className="article-status" data-empty={!hasVisibleArticles} role="status">
+                  {hasVisibleArticles
+                    ? `${visibleArticles.length} ${visibleArticles.length === 1 ? "article" : "articles"} found.`
+                    : "No articles match your search or filters."}
+                </p>
+
+                {!hasVisibleArticles && (
+                  <div className="article-card article-grid-spacer" aria-hidden="true">
+                    <div className="article-thumbnail" />
+                    <div className="article-copy">
+                      <div className="article-tags" />
+                      <div className="article-summary">
+                        <div className="article-title" />
+                        <div className="article-description" />
+                      </div>
+                      <div className="article-meta" />
+                    </div>
+                  </div>
                 )}
+
+                {visibleArticles.map((article) => (
+                  <article className="article-card" key={article.id}>
+                    <ArticleThumbnail source={article.thumbnail} />
+                    <div className="article-copy">
+                      <ArticleTags tags={article.tags} />
+                      <div className="article-summary">
+                        <h2 className="article-title" id={`article-${article.id}-title`}>
+                          {article.title}
+                        </h2>
+                        <p className="article-description">{article.description}</p>
+                      </div>
+                      <p className="article-meta">
+                        <span className="article-product" title={article.product}>
+                          {article.product}
+                        </span>
+                        <time dateTime={article.date}>
+                          {articleDateFormat.format(new Date(article.date))}
+                        </time>
+                      </p>
+                    </div>
+                    <button
+                      className="article-open"
+                      type="button"
+                      aria-labelledby={`article-${article.id}-title`}
+                      onClick={(event) => openArticle(article, event.currentTarget)}
+                    />
+                  </article>
+                ))}
               </div>
             </div>
-          </div>
 
-          <div className="article-grid">
-            <p className="article-status" data-empty={!hasVisibleArticles} role="status">
-              {hasVisibleArticles
-                ? `${visibleArticles.length} ${visibleArticles.length === 1 ? "article" : "articles"} found.`
-                : "No articles match your search or filters."}
-            </p>
-
-            {!hasVisibleArticles && (
-              <div className="article-card article-grid-spacer" aria-hidden="true">
-                <div className="article-thumbnail" />
-                <div className="article-copy">
-                  <div className="article-tags" />
-                  <div className="article-summary">
-                    <div className="article-title" />
-                    <div className="article-description" />
+            {activeArticle && (
+              <div
+                className="article-detail-view"
+                ref={detailViewRef}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") closeArticle();
+                }}
+              >
+                <button
+                  className="article-back"
+                  type="button"
+                  aria-label="Back to articles"
+                  onClick={closeArticle}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 12H4m7-7-7 7 7 7" />
+                  </svg>
+                </button>
+                <article className="article-detail" aria-labelledby="article-detail-title">
+                  <div className="article-detail-copy">
+                    <ArticleTags tags={activeArticle.tags} />
+                    <h2 className="article-detail-title" id="article-detail-title" tabIndex={-1}>
+                      {activeArticle.title}
+                    </h2>
+                    <p className="article-detail-meta">
+                      {activeArticle.product}{" | "}
+                      <time dateTime={activeArticle.date}>
+                        {articleDateFormat.format(new Date(activeArticle.date))}
+                      </time>
+                    </p>
+                    <p className="article-detail-description">{activeArticle.description}</p>
                   </div>
-                  <div className="article-meta" />
-                </div>
+                  <ArticleThumbnail source={activeArticle.thumbnail} expanded />
+                </article>
               </div>
             )}
-
-            {visibleArticles.map((article) => (
-              <article className="article-card" key={article.id}>
-                <div className="article-thumbnail">
-                  <img
-                    src={article.thumbnail}
-                    alt=""
-                    decoding="async"
-                    onError={(event) => {
-                      event.currentTarget.hidden = true;
-                    }}
-                  />
-                </div>
-                <div className="article-copy">
-                  <ul className="article-tags" aria-label="Disciplines">
-                    {article.tags.map((tag) => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-                  <div className="article-summary">
-                    <h2 className="article-title">{article.title}</h2>
-                    <p className="article-description">{article.description}</p>
-                  </div>
-                  <p className="article-meta">
-                    <span className="article-product" title={article.product}>
-                      {article.product}
-                    </span>
-                    <time dateTime={article.date}>
-                      {articleDateFormat.format(new Date(article.date))}
-                    </time>
-                  </p>
-                </div>
-              </article>
-            ))}
           </div>
         </section>
       </main>
