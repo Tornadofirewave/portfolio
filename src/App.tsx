@@ -214,6 +214,7 @@ export default function Portfolio() {
       article.title.toLowerCase().includes(searchTerm) &&
       selectedTags.every((tag) => article.tags.includes(tag)),
   );
+  const hasVisibleArticles = visibleArticles.length > 0;
 
   function toggleTag(tag: Discipline) {
     setSelectedTags((current) =>
@@ -331,14 +332,20 @@ export default function Portfolio() {
 
         <section className="articles-section" aria-label="Portfolio articles">
           <div className="article-controls">
-            <input
-              className="article-search"
-              type="search"
-              aria-label="Search articles"
-              placeholder="Search articles..."
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
+            <label className="article-search-field">
+              <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6" />
+                <path d="m15 15 5 5" />
+              </svg>
+              <input
+                className="article-search"
+                type="search"
+                aria-label="Search articles"
+                placeholder="Search articles..."
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
 
             <div
               className="tag-picker"
@@ -363,6 +370,9 @@ export default function Portfolio() {
                   }
                 }}
               >
+                <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 5h16l-6 7v5l-4 2v-7z" />
+                </svg>
                 {selectedTags.map((tag) => (
                   <button
                     key={tag}
@@ -383,7 +393,7 @@ export default function Portfolio() {
                   type="search"
                   aria-label="Search discipline tags"
                   aria-controls="discipline-options"
-                  placeholder="Tags..."
+                  placeholder="Filter..."
                   ref={tagSearchRef}
                   value={tagQuery}
                   onFocus={() => setIsTagPickerOpen(true)}
@@ -449,40 +459,61 @@ export default function Portfolio() {
             </div>
           </div>
 
-          <p className="article-status" role="status">
-            {visibleArticles.length === 0
-              ? "No articles match your search or filters."
-              : `${visibleArticles.length} ${visibleArticles.length === 1 ? "article" : "articles"} found.`}
-          </p>
+          <div className="article-grid">
+            <p className="article-status" data-empty={!hasVisibleArticles} role="status">
+              {hasVisibleArticles
+                ? `${visibleArticles.length} ${visibleArticles.length === 1 ? "article" : "articles"} found.`
+                : "No articles match your search or filters."}
+            </p>
 
-          {visibleArticles.length > 0 && (
-            <div className="article-grid">
-              {visibleArticles.map((article) => (
-                <article className="article-card" key={article.id}>
-                  <div className="article-thumbnail">
-                    <img
-                      src={article.thumbnail}
-                      alt=""
-                      decoding="async"
-                      onError={(event) => {
-                        event.currentTarget.hidden = true;
-                      }}
-                    />
+            {!hasVisibleArticles && (
+              <div className="article-card article-grid-spacer" aria-hidden="true">
+                <div className="article-thumbnail" />
+                <div className="article-copy">
+                  <div className="article-tags" />
+                  <div className="article-summary">
+                    <div className="article-title" />
+                    <div className="article-description" />
                   </div>
-                  <div className="article-copy">
-                    <p className="article-meta">
-                      {article.product}{" | "}
-                      <time dateTime={article.date}>
-                        {articleDateFormat.format(new Date(article.date))}
-                      </time>
-                    </p>
+                  <div className="article-meta" />
+                </div>
+              </div>
+            )}
+
+            {visibleArticles.map((article) => (
+              <article className="article-card" key={article.id}>
+                <div className="article-thumbnail">
+                  <img
+                    src={article.thumbnail}
+                    alt=""
+                    decoding="async"
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                </div>
+                <div className="article-copy">
+                  <ul className="article-tags" aria-label="Disciplines">
+                    {article.tags.map((tag) => (
+                      <li key={tag}>{tag}</li>
+                    ))}
+                  </ul>
+                  <div className="article-summary">
                     <h2 className="article-title">{article.title}</h2>
                     <p className="article-description">{article.description}</p>
                   </div>
-                </article>
-              ))}
-            </div>
-          )}
+                  <p className="article-meta">
+                    <span className="article-product" title={article.product}>
+                      {article.product}
+                    </span>
+                    <time dateTime={article.date}>
+                      {articleDateFormat.format(new Date(article.date))}
+                    </time>
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
       </main>
     </div>
