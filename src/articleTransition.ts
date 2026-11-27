@@ -63,7 +63,7 @@ export async function transitionArticle(
       width: `${bounds.width}px`,
       height: `${bounds.height}px`,
     });
-    stage.append(flight);
+    stage.after(flight);
     source.style.visibility = "hidden";
   }
 

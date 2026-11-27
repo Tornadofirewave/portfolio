@@ -223,6 +223,12 @@
   overflow-anchor: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .article-stage {
+    animation: portfolio-rise 650ms cubic-bezier(.22, 1, .36, 1) 260ms backwards;
+  }
+}
+
 .article-controls {
   display: grid;
   align-items: start;
