@@ -1,71 +1,19 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { transitionArticle } from "./articleTransition";
+import {
+  articlesByDate,
+  disciplines,
+  type ArticleSection,
+  type Discipline,
+  type PortfolioArticle,
+} from "./articles";
 import "./App.css";
-
-const disciplines = [
-  "Art",
-  "UI/UX",
-  "Design",
-  "Programming",
-  "Narrative",
-  "Production",
-] as const;
-
-type Discipline = (typeof disciplines)[number];
-
-type PortfolioArticle = {
-  id: string;
-  product: string;
-  title: string;
-  date: string;
-  description: string;
-  thumbnail: string;
-  tags: readonly Discipline[];
-};
 
 const articleDateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
 });
-
-const articles: readonly PortfolioArticle[] = [
-  {
-    id: "flamebound",
-    product: "Flamebound",
-    title: "Building Flamebound’s Turn-Based Combat",
-    date: "2026-11-26",
-    description:
-      "A story-driven RPG combining turn-based combat with real-time parrying and rhythm-inspired challenges. I work across gameplay programming, interface design, world building, and visual effects.",
-    thumbnail:
-      "https://www.image2url.com/r2/default/images/1792389770042-0967b1d9-4f28-4169-b49a-f28c1fff9f05.png",
-    tags: ["Design", "Programming", "UI/UX"],
-  },
-  {
-    id: "glass-soldier",
-    product: "You're Going To Be Famous!",
-    title: "Building a Physics-Based Baseball Minigame",
-    date: "2026-11-26",
-    description:
-      "Developed a physics-based baseball minigame inside an existing turn-based combat system, including timing-based scoring and randomized pitch behaviors.",
-    thumbnail:
-      "https://www.image2url.com/r2/default/images/1792389896341-9fd90646-993c-4e06-9a74-0412dff8eff1.png",
-    tags: ["Programming"],
-  },
-  {
-    id: "blink-paralysis",
-    product: "Blink Paralysis",
-    title: "Building Blink Paralysis in 48 Hours",
-    date: "2026-11-26",
-    description:
-      "Developed and led a team of six to create a multi-phase Five Nights at Freddy's-esque anomaly game within a 48-hour game jam, from conceptualization to finalization.",
-    thumbnail:
-      "https://www.image2url.com/r2/default/images/1792390032214-bedbd6cc-3f39-42cb-976c-1fa72f0a4716.png",
-    tags: ["Design", "Production"],
-  },
-];
-
-const articlesByDate = [...articles].sort((a, b) => b.date.localeCompare(a.date));
 
 const shortcuts = [
   {
@@ -219,6 +167,38 @@ function ArticleTags({ tags }: { tags: readonly Discipline[] }) {
     <ul className="article-tags" aria-label="Disciplines">
       {tags.map((tag) => <li key={tag}>{tag}</li>)}
     </ul>
+  );
+}
+
+function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) {
+  return (
+    <div className="article-detail-sections">
+      {sections.map((section) => (
+        <section className="article-section" key={section.heading}>
+          <h3>{section.heading}</h3>
+          {section.videoId && (
+            <iframe
+              className="article-section-video"
+              src={`https://www.youtube-nocookie.com/embed/${section.videoId}`}
+              title={`${section.heading} gameplay video`}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          )}
+          {section.passages.map((passage, index) =>
+            typeof passage === "string" ? (
+              <p key={index}>{passage}</p>
+            ) : (
+              <ul key={index}>
+                {passage.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            ),
+          )}
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -633,8 +613,18 @@ export default function Portfolio() {
                       </time>
                     </p>
                     <p className="article-detail-description">{activeArticle.description}</p>
+                    {activeArticle.quote && (
+                      <figure className="article-detail-quote">
+                        <blockquote>{activeArticle.quote.text}</blockquote>
+                        <figcaption>
+                          {activeArticle.quote.speaker}{" | "}
+                          <cite>{activeArticle.quote.source}</cite>
+                        </figcaption>
+                      </figure>
+                    )}
                   </div>
                   <ArticleThumbnail source={activeArticle.thumbnail} expanded />
+                  {activeArticle.sections && <ArticleSections sections={activeArticle.sections} />}
                 </article>
               </div>
             )}

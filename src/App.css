@@ -626,13 +626,94 @@
   line-height: 1.5;
 }
 
-.article-detail-description {
-  max-width: 64ch;
-  margin: 1.25rem 0 0;
+.article-detail-description,
+.article-section {
   color: var(--body-text);
   font-size: clamp(1rem, 1.65vw, 1.125rem);
   line-height: 1.65;
+}
+
+.article-detail-description {
+  max-width: 64ch;
+  margin: 1.25rem 0 0;
   white-space: pre-wrap;
+}
+
+.article-detail-quote {
+  --quote-text: #666666;
+  --quote-credit: #515151;
+  margin: 1.5rem 0 0;
+  text-align: right;
+}
+
+[data-theme="dark"] .article-detail-quote {
+  --quote-text: #b2b2b2;
+  --quote-credit: #929292;
+}
+
+.article-detail-quote blockquote {
+  margin: 0;
+  color: var(--quote-text);
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  font-style: italic;
+}
+
+.article-detail-quote figcaption {
+  margin-top: 0.375rem;
+  color: var(--quote-credit);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.article-detail-sections {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  min-width: 0;
+}
+
+.article-section {
+  display: flow-root;
+  padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.article-section h3 {
+  margin: 0 0 1rem;
+  color: var(--ink);
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+.article-section :where(p, ul) {
+  max-width: 78ch;
+  margin: 0 0 1rem;
+}
+
+.article-section ul {
+  padding-inline-start: 1.5rem;
+}
+
+.article-section li + li {
+  margin-top: 0.25rem;
+}
+
+.article-section > :last-child {
+  margin-bottom: 0;
+}
+
+.article-section-video {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--surface-secondary);
 }
 
 .article-detail-thumbnail {
@@ -665,6 +746,12 @@
   .article-detail {
     grid-template-areas: "text image";
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .article-section-video {
+    float: right;
+    width: min(47%, 32rem);
+    margin-left: clamp(1.25rem, 3vw, 2.5rem);
   }
 }
 
