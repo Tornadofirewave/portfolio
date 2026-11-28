@@ -719,15 +719,22 @@
   margin-bottom: 0;
 }
 
-.article-section-video {
+.article-section-media {
   display: block;
   width: 100%;
-  min-height: 200px;
-  aspect-ratio: 16 / 9;
   margin: 0 0 1.25rem;
   border: 0;
   border-radius: 0.75rem;
   background: var(--surface-secondary);
+}
+
+.article-section-video {
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+}
+
+.article-section-image {
+  height: auto;
 }
 
 .article-detail-thumbnail {
@@ -762,7 +769,7 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
-  .article-section-video {
+  .article-section-media {
     float: right;
     width: min(47%, 32rem);
     margin-left: clamp(1.25rem, 3vw, 2.5rem);

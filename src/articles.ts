@@ -9,10 +9,18 @@ export const disciplines = [
 
 export type Discipline = (typeof disciplines)[number];
 
+type ArticleListItem = string | { label: string; text: string };
+
 export type ArticleSection = {
   heading: string;
   videoId?: string;
-  passages: readonly (string | readonly string[] | { subheading: string })[];
+  image?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+  passages: readonly (string | readonly ArticleListItem[] | { subheading: string })[];
 };
 
 type ArticleQuote = {
@@ -67,7 +75,7 @@ const articles: readonly PortfolioArticle[] = [
           "I watched GDC talks and Game Maker’s Toolkit, then replayed short clips from Expedition 33 to see what made each parry feel weighty. I used hitstop, layered sound effects, chromatic aberration, visual distortion, and particles to make the impact of a successful parry feel immediate.",
           "I also slowed the game down briefly at the start of the counterattack, giving players a moment to switch from defending to attacking.",
           { subheading: "Showing who needs to parry" },
-          "Each of the three party members got their own parry key. Players now had to read who was being attacked as well as when to press the key.",
+          "Each of the three party members got their own parry key. Players now had to read who was being attacked as well as when to press the key. This made them more identifiable, not only as characters, but as game mechanics.",
           "I gave each character a distinct glow color during their parry window. A quiet tick tells players when the window opens, and I tuned projectile speed to give them time to recognize the attack and react.",
         ],
       },
@@ -91,14 +99,57 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "glass-soldier",
-    product: "You're Going To Be Famous!",
-    title: "Building a Physics-Based Baseball Minigame",
+    product: "You're Gonna Be Famous",
+    title: "Building a Baseball Minigame in Godot",
     date: "2026-11-26",
     description:
-      "Developed a physics-based baseball minigame inside an existing turn-based combat system, including timing-based scoring and randomized pitch behaviors.",
+      "Having spent most of my game development experience working in Unity, You're Gonna Be Famous presented me with a new challenge: developing a physics-based baseball minigame in Godot and integrating it into an existing turn-based combat system.",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792389896341-9fd90646-993c-4e06-9a74-0412dff8eff1.png",
-    tags: ["Programming"],
+    tags: ["Design", "Programming"],
+    sections: [
+      {
+        heading: "Learning a New Engine",
+        passages: [
+          "This was my first project using Godot. I familiarized myself with its node-based architecture, scene composition, and physics systems by drawing parallels to my experience with Unity.",
+          "Rather than learning game development from scratch, I learned how to translate my existing programming knowledge into a different engine while working within an established codebase.",
+        ],
+      },
+      {
+        heading: "Making Every Hit Count",
+        image: {
+          src: "https://www.image2url.com/r2/default/images/1792391240532-36937af7-4886-40dd-a8e5-ec413126731c.png",
+          alt: "Baseball minigame prototype with a pitcher facing a batter.",
+          width: 1919,
+          height: 1079,
+        },
+        passages: [
+          "The minigame began with a simple premise: swing the bat at the right moment.",
+          "I developed a timing-based scoring system where the accuracy of the player's swing determines the quality of their hit. The closer the player gets to the ideal timing window, the better the outcome: Bunt, Single, Double, Triple, or Home Run.",
+          "Rather than making batting a binary success-or-failure interaction, this system rewards precision and gives players room to develop mastery.",
+        ],
+      },
+      {
+        heading: "Keeping Players on Their Toes",
+        passages: [
+          "Once players understand the timing of a pitch, batting risks becoming predictable. To address this, I implemented four randomized pitch behaviors:",
+          [
+            { label: "Normal", text: "A straightforward pitch that establishes the player's timing expectations." },
+            { label: "Changeup", text: "A variation in speed that disrupts the player's established rhythm." },
+            { label: "Curveball", text: "A curved trajectory that challenges the player's ability to anticipate the ball's arrival." },
+            { label: "Snakeball", text: "An oscillating trajectory that makes the ball's movement more difficult to anticipate." },
+          ],
+          "These variations encourage players to actively read the incoming ball rather than memorize a fixed timing window, creating variety without introducing additional controls.",
+        ],
+      },
+      {
+        heading: "Bringing It All Together",
+        passages: [
+          "The completed minigame combines physics-based movement, timing-based scoring, and randomized pitch behaviors within the game's existing turn-based combat system.",
+          "Beyond developing the mechanic itself, this project taught me how to transfer my technical knowledge between engines and contribute gameplay systems within an unfamiliar development environment.",
+        ],
+      },
+    ],
   },
   {
     id: "blink-paralysis",

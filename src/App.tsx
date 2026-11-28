@@ -178,13 +178,21 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
           <h3>{section.heading}</h3>
           {section.videoId && (
             <iframe
-              className="article-section-video"
+              className="article-section-media article-section-video"
               src={`https://www.youtube-nocookie.com/embed/${section.videoId}`}
               title={`${section.heading} gameplay video`}
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               allow="encrypted-media; picture-in-picture"
               allowFullScreen
+            />
+          )}
+          {section.image && (
+            <img
+              className="article-section-media article-section-image"
+              {...section.image}
+              loading="lazy"
+              decoding="async"
             />
           )}
           {section.passages.map((passage, index) => {
@@ -198,7 +206,15 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
 
             return (
               <ul key={index}>
-                {passage.map((item) => <li key={item}>{item}</li>)}
+                {passage.map((item) =>
+                  typeof item === "string" ? (
+                    <li key={item}>{item}</li>
+                  ) : (
+                    <li key={item.label}>
+                      <strong>{item.label}:</strong>{" "}{item.text}
+                    </li>
+                  ),
+                )}
               </ul>
             );
           })}
