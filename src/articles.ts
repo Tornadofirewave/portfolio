@@ -37,6 +37,8 @@ export type PortfolioArticle = {
   description: string;
   thumbnail: string;
   tags: readonly Discipline[];
+  award?: string;
+  intro?: readonly string[];
   quote?: ArticleQuote;
   sections?: readonly ArticleSection[];
 };
@@ -154,13 +156,68 @@ const articles: readonly PortfolioArticle[] = [
   {
     id: "blink-paralysis",
     product: "Blink Paralysis",
-    title: "Building Blink Paralysis in 48 Hours",
-    date: "2026-11-26",
+    title: "Building a Horror Game in 48 Hours",
+    date: "2026-01-26",
     description:
-      "Developed and led a team of six to create a multi-phase Five Nights at Freddy's-esque anomaly game within a 48-hour game jam, from conceptualization to finalization.",
+      "Our team of six had 48 hours to turn the jam theme “Don’t Blink” into a genuinely unsettling horror experience.",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792390032214-bedbd6cc-3f39-42cb-976c-1fa72f0a4716.png",
-    tags: ["Design", "Production"],
+    tags: ["Production", "Programming", "Design", "UI/UX", "Art"],
+    award: "2nd Place / 36 Entries · Best Presentation Award",
+    intro: [
+      "As the lead developer of Blink Paralysis, I oversaw the project from conceptualization to submission, taking ownership of production, programming, game design, UI/UX, and the game's audiovisual direction.",
+    ],
+    sections: [
+      {
+        heading: "Designing Fear Through Observation",
+        videoId: "ytM-0acojOQ",
+        passages: [
+          "Drawing inspiration from Five Nights at Freddy’s and anomaly-based horror games, I designed a gameplay loop around two distinct phases:",
+          [
+            { label: "Observation", text: "Players monitor their surroundings, identifying unusual visual and auditory occurrences." },
+            { label: "Identification", text: "Players recall and report the anomalies they experienced." },
+          ],
+          "Rather than relying exclusively on jumpscares, I wanted to create tension through uncertainty, encouraging players to question whether something had actually changed or whether their minds were playing tricks on them.",
+          "To keep subsequent rounds engaging, I designed a randomized difficulty progression system. As players advance, the range of possible anomaly counts increases, gradually raising the challenge while keeping each round unpredictable.",
+        ],
+      },
+      {
+        heading: "Turning Five Minutes Into a Few Clicks",
+        passages: [
+          "With only 48 hours to develop the game, every minute mattered.",
+          "Initially, implementing an individual anomaly took approximately five minutes. Recognizing that this process would become a production bottleneck as our content library expanded, I developed custom tooling that reduced anomaly implementation to just a few clicks.",
+          "This allowed us to spend less time on repetitive implementation and more time creating content, refining gameplay, and polishing the experience.",
+        ],
+      },
+      {
+        heading: "Designing an Interface for Horror",
+        passages: [
+          "As the sole UI/UX designer and engineer, I designed and implemented the game's interfaces across both gameplay phases.",
+          "The challenge was balancing usability with atmosphere. Players needed to understand how to observe and report anomalies without the interface detracting from the tension of the experience.",
+        ],
+      },
+      {
+        heading: "Establishing a Cohesive Creative Direction",
+        passages: [
+          "I directed both the art and audio teams to establish a consistent horror atmosphere.",
+          "Visual and auditory anomalies were equally important to the gameplay experience, meaning art and sound served not only an aesthetic purpose but a mechanical one. I worked with both teams to ensure their contributions supported the game's atmosphere and core gameplay loop.",
+        ],
+      },
+      {
+        heading: "Leading Six Developers in 48 Hours",
+        passages: [
+          "Alongside my development responsibilities, I organized the team's production schedule, coordinated communication across disciplines, and served as the central point of contact throughout the jam.",
+          "My priority was ensuring that programming, art, audio, and design developed toward the same vision while maintaining a scope we could realistically deliver within two days.",
+        ],
+      },
+      {
+        heading: "The Results",
+        passages: [
+          "After 48 hours of development, Blink Paralysis placed **2nd among 36 entries** and received the **Best Presentation Award**.",
+          "The experience reinforced the importance of production-aware design: sometimes, the most valuable thing a developer can build isn't another feature, but a system that enables the entire team to work more effectively.",
+        ],
+      },
+    ],
   },
 ];
 

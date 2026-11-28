@@ -197,7 +197,13 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
           )}
           {section.passages.map((passage, index) => {
             if (typeof passage === "string") {
-              return <p key={index}>{passage}</p>;
+              return (
+                <p key={index}>
+                  {passage.split(/\*\*([^*]+)\*\*/g).map((part, partIndex) =>
+                    partIndex % 2 === 0 ? part : <strong key={partIndex}>{part}</strong>,
+                  )}
+                </p>
+              );
             }
 
             if ("subheading" in passage) {
@@ -634,7 +640,13 @@ export default function Portfolio() {
                         {articleDateFormat.format(new Date(activeArticle.date))}
                       </time>
                     </p>
+                    {activeArticle.award && (
+                      <p className="article-detail-award"><strong>{activeArticle.award}</strong></p>
+                    )}
                     <p className="article-detail-description">{activeArticle.description}</p>
+                    {activeArticle.intro?.map((paragraph) => (
+                      <p className="article-detail-description" key={paragraph}>{paragraph}</p>
+                    ))}
                     {activeArticle.quote && (
                       <figure className="article-detail-quote">
                         <blockquote>{activeArticle.quote.text}</blockquote>
