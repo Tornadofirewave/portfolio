@@ -586,6 +586,9 @@
 }
 
 .article-back {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 1rem;
   display: grid;
   place-items: center;
   width: 2.75rem;
