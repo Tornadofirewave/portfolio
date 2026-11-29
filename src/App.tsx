@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { transitionArticle } from "./articleTransition";
 import {
-  articlesByDate,
   disciplines,
+  sortedArticles,
   type ArticleSection,
   type Discipline,
   type PortfolioArticle,
@@ -199,9 +199,14 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
             if (typeof passage === "string") {
               return (
                 <p key={index}>
-                  {passage.split(/\*\*([^*]+)\*\*/g).map((part, partIndex) =>
-                    partIndex % 2 === 0 ? part : <strong key={partIndex}>{part}</strong>,
-                  )}
+                  {passage.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, partIndex) => {
+                    if (partIndex % 2 === 0) return part;
+                    if (part.startsWith("**")) {
+                      return <strong key={partIndex}>{part.slice(2, -2)}</strong>;
+                    }
+
+                    return <em key={partIndex}>{part.slice(1, -1)}</em>;
+                  })}
                 </p>
               );
             }
@@ -254,7 +259,7 @@ export default function Portfolio() {
   const matchingTags = disciplines.filter((tag) =>
     tag.toLowerCase().includes(tagSearchTerm),
   );
-  const visibleArticles = articlesByDate.filter(
+  const visibleArticles = sortedArticles.filter(
     (article) =>
       article.title.toLowerCase().includes(searchTerm) &&
       selectedTags.every((tag) => article.tags.includes(tag)),
@@ -591,9 +596,7 @@ export default function Portfolio() {
                         <p className="article-description">{article.description}</p>
                       </div>
                       <p className="article-meta">
-                        <span className="article-product" title={article.product}>
-                          {article.product}
-                        </span>
+                        {article.featured && <span className="article-featured">Featured</span>}
                         <time dateTime={article.date}>
                           {articleDateFormat.format(new Date(article.date))}
                         </time>
@@ -642,6 +645,11 @@ export default function Portfolio() {
                     </p>
                     {activeArticle.award && (
                       <p className="article-detail-award"><strong>{activeArticle.award}</strong></p>
+                    )}
+                    {activeArticle.collaborators && (
+                      <p className="article-detail-meta">
+                        <strong>Collaborators:</strong>{" "}{activeArticle.collaborators.join(", ")}
+                      </p>
                     )}
                     <p className="article-detail-description">{activeArticle.description}</p>
                     {activeArticle.intro?.map((paragraph) => (

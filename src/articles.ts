@@ -34,10 +34,12 @@ export type PortfolioArticle = {
   product: string;
   title: string;
   date: string;
+  featured?: boolean;
   description: string;
   thumbnail: string;
   tags: readonly Discipline[];
   award?: string;
+  collaborators?: readonly string[];
   intro?: readonly string[];
   quote?: ArticleQuote;
   sections?: readonly ArticleSection[];
@@ -49,6 +51,7 @@ const articles: readonly PortfolioArticle[] = [
     product: "Flamebound",
     title: "Building Flamebound’s Parry Mechanic",
     date: "2026-11-26",
+    featured: true,
     description:
       "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. So, I asked myself why? Could I make it feel even better?",
     thumbnail:
@@ -219,6 +222,82 @@ const articles: readonly PortfolioArticle[] = [
       },
     ],
   },
+  {
+    id: "undertale-talk-show",
+    product: "University of California, Irvine",
+    title: "Turning Unity Into a Stage: Undertale Talk Show",
+    date: "2025-11-09",
+    description:
+      "For a Games & Society course at UCI, we were tasked with creating a short interview exploring three different interpretations of Undertale's narrative through a creative medium of our choice.",
+    thumbnail:
+      "https://www.image2url.com/r2/default/images/1795912302324-7b0b91c3-e0ab-4cc1-86af-e097afa5d6e1.png",
+    tags: ["Programming", "Design", "Narrative"],
+    collaborators: ["Lawrence Le", "David Smith"],
+    intro: [
+      "Rather than producing a conventional video, we decided to recreate Undertale's visual presentation within Unity, turning our narrative analysis into an animated, in-universe talk show.",
+    ],
+    sections: [
+      {
+        heading: "Three Perspectives, One Story",
+        passages: [
+          "Hosted by Mettaton, the talk show explores the meaning of Undertale through three characters, each presenting a different interpretation informed by their relationship with the game's protagonist.",
+          [
+            {
+              label: "Toriel | The Impact of Our Actions",
+              text: "How individual choices influence the lives of those around us, explored through characters as narrative devices.",
+            },
+            {
+              label: "Asriel | The Indulgence of Curiosity",
+              text: "How the desire to experience every possibility can prevent us from appreciating what we already have, explored through subjectification and emergent narratives.",
+            },
+            {
+              label: "Sans | Learning to Let Go",
+              text: "How clinging to past decisions prevents personal growth, explored through dialogue and emergent narratives.",
+            },
+          ],
+          "The show concludes with a perfectly tied audience poll, causing Mettaton to malfunction. The joke reinforces our central argument: different interpretations of a story can coexist without invalidating one another.",
+        ],
+      },
+      {
+        heading: "Building a Cutscene System From Scratch",
+        passages: [
+          "Rather than hardcoding the entire presentation, I developed a custom, ScriptableObject-driven cutscene system in Unity.",
+          "By authoring a sequence of ScriptableObjects, I could direct scenes through a collection of reusable actions:",
+          [
+            "Trigger character and object animations.",
+            "Play looping animations.",
+            "Enable and disable scene objects.",
+            "Trigger dialogue events.",
+            "Present dialogue through custom dialogue boxes that recreate Undertale's visual styling.",
+          ],
+          "This separated the content of each cutscene from the underlying systems responsible for executing it, allowing me to author different sequences without rewriting their core functionality.",
+        ],
+      },
+      {
+        heading: "Engineering for Creative Freedom",
+        passages: [
+          "With a script involving multiple characters, scene transitions, comedic interruptions, and animated sequences, I wanted to spend more time directing the presentation and less time programming individual moments.",
+          "The cutscene system allowed me to approach the project more like a director, assembling reusable actions to control the timing, staging, dialogue, and animation of each scene.",
+          "Although originally developed for a five-minute academic presentation, the system was designed with reusability in mind, making it applicable to future narrative-driven projects.",
+        ],
+      },
+      {
+        heading: "The Final Presentation",
+        videoId: "VEZruhav1VI",
+        passages: [
+          "The project brought together narrative analysis, comedic writing, animation, and technical implementation to explore Undertale through a presentation that reflected the game's own personality.",
+          "It was an opportunity to apply my programming experience beyond traditional gameplay development and explore how technical systems can empower storytelling.",
+          "*Original Undertale characters and art assets credited to Toby Fox. Created as an academic project for GDIM 41: Games & Society at UCI.*",
+        ],
+      },
+    ],
+  },
 ];
 
-export const articlesByDate = [...articles].sort((a, b) => b.date.localeCompare(a.date));
+export const sortedArticles = [...articles].sort((a, b) => {
+  if (Boolean(a.featured) !== Boolean(b.featured)) {
+    return a.featured ? -1 : 1;
+  }
+
+  return b.date.localeCompare(a.date);
+});

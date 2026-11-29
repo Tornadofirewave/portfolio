@@ -544,7 +544,6 @@
 .article-meta {
   display: flex;
   gap: 0.5rem;
-  justify-content: space-between;
   min-height: 1lh;
   margin: 0;
   color: var(--muted);
@@ -553,14 +552,17 @@
   white-space: nowrap;
 }
 
-.article-product {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.article-featured {
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .article-meta time {
   flex: none;
+  margin-inline-start: auto;
 }
 
 .article-title {
