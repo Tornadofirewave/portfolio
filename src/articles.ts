@@ -414,7 +414,6 @@ const articles: readonly PortfolioArticle[] = [
           "I developed a ScriptableObject-driven architecture in Unity, allowing character appearances, newspaper articles, relationships, and other NPC information to be authored as reusable data assets.",
           "By separating character content from gameplay logic, I could expand the game's roster without rewriting the systems responsible for presenting information or evaluating player decisions.",
           "This allowed me to dedicate more of my limited development time to character design, writing, and polish rather than repetitive implementation.",
-          "The project also served as an opportunity to develop my AI-assisted programming workflow while maintaining ownership of the game's design, technical architecture, and integration.",
         ],
       },
       {
@@ -447,6 +446,109 @@ const articles: readonly PortfolioArticle[] = [
           "My first-ever game jam concluded with a placement in the **top 6% overall and top 5% in visuals.**",
           "Beyond the results themselves, D.A.M. taught me how to manage the complete development pipeline of a game, balancing creative ambition with technical feasibility and the realities of a production deadline.",
           "Most importantly, it gave me the opportunity to bring my experience across programming, design, art, audio, writing, UI/UX, and production together into a single, cohesive experience.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "dead-mans-hand",
+    product: "Dead Man's Hand",
+    event: "Fall 2025 VGDC ZotJam",
+    title: "Beyond the Grave | Building Dead Man's Hand",
+    date: "2025-10-12",
+    description:
+      "For my second-ever game jam, I was given 48 hours to develop a game around the theme **\"Beyond the Grave.\"**",
+    thumbnail:
+      "https://www.image2url.com/r2/default/images/1795919237228-d23d2a59-b689-4fb8-bb19-72f1f3268c37.png",
+    tags: ["Design", "Programming", "UI/UX", "Production"],
+    award: "Solo Developer | 48 Hours | 8th Overall",
+    intro: [
+      "With a significantly shorter development window than my previous game jam, I utilized freely available art and audio assets to prioritize programming, systems design, and UI/UX.",
+      "The result was Dead Man's Hand | a blackjack-inspired roguelike centered around resource management, sacrifice, and financial risk.",
+    ],
+    sections: [
+      {
+        heading: "Building Upon Blackjack",
+        videoId: "7T4Osp4NHTI",
+        passages: [
+          "Players begin with five cards and must determine which combination gets them closest to 21. Successfully reaching 21 rewards players with money, while failing to do so incurs a financial penalty.",
+          "With limited hands and discards available each round, players must carefully consider which cards to play and which to preserve.",
+          "However, playing or discarding a card doesn't mark the end of its usefulness. Instead, those cards enter the graveyard, where they gain an entirely new purpose.",
+        ],
+      },
+      {
+        heading: "Calling From Beyond the Grave",
+        images: [
+          {
+            src: "https://www.image2url.com/r2/default/images/1795919932676-b9832c20-b1f5-4f3f-8165-8be06119d1f5.png",
+            alt: "Call From Beyond interface for selecting graveyard cards and previewing earnings.",
+            width: 1915,
+            height: 1074,
+          },
+        ],
+        passages: [
+          "To incorporate the jam's theme into the core gameplay, I designed a system where players can call upon previously used or discarded cards to modify their earnings.",
+          [
+            "**Numerical Cards |** Add a flat amount to earnings.",
+            "**Royal Cards |** Multiply money earned.",
+            "**Aces |** Multiply the base payout.",
+          ],
+          "Once called, a card is permanently burned.",
+          "This gives every card two strategic purposes: its immediate value in reaching 21 and its potential value in the graveyard. Players must decide whether to sacrifice their resources now or preserve them for more demanding rounds.",
+        ],
+      },
+      {
+        heading: "Spending Money to Make Money",
+        images: [
+          {
+            src: "https://www.image2url.com/r2/default/images/1795919903984-b0ac1467-c8c2-4c82-a7d1-47d913f7b3ef.png",
+            alt: "Dead Man's Hand shop showing available upgrades, costs, and levels.",
+            width: 1915,
+            height: 1075,
+          },
+        ],
+        passages: [
+          "Players can reinvest their earnings into three types of upgrades:",
+          [
+            "Increase the number of cards that can be called from the graveyard.",
+            "Increase the base payout for reaching 21.",
+            "Reduce the financial penalty for failing to reach 21.",
+          ],
+          "However, players must also pay a financial blind every three rounds. Purchasing upgrades brings them further from their financial target, creating a tension between immediate survival and long-term earning potential.",
+          "An investment is only worthwhile if the player survives long enough to benefit from it.",
+        ],
+      },
+      {
+        heading: "Designing a Game Through UI",
+        passages: [
+          "As a card game, nearly every interaction in Dead Man's Hand takes place through its interface.",
+          "I organized the layout around the player's hand, financial targets, remaining actions, deck, and graveyard, giving each resource a consistent location.",
+          "The Call From Beyond interface displays card effects and projected earnings before players commit to sacrificing a card. Similarly, the upgrade shop communicates each upgrade's benefits, cost, and current level.",
+          "By communicating the consequences of decisions before commitment, I wanted players to focus on developing strategies rather than performing calculations.",
+        ],
+      },
+      {
+        heading: "Programming Interconnected Systems",
+        passages: [
+          "I developed the systems responsible for hand evaluation, deck management, graveyard interactions, financial calculations, upgrades, and round progression.",
+          "The primary technical challenge was ensuring these systems worked cohesively. Each financial modifier, sacrificed card, and purchased upgrade needed to be reflected in both the underlying gameplay calculations and the interface.",
+        ],
+      },
+      {
+        heading: "The Results",
+        passages: [
+          "Dead Man's Hand placed **8th overall** in the Fall 2025 VGDC ZotJam.",
+          {
+            headers: ["Category", "Placement", "Score"],
+            rows: [
+              ["Fun and Engagement", "7th", "3.667"],
+              ["Overall", "8th", "3.472"],
+              ["Creativity", "9th", "3.667"],
+              ["Ambience", "10th", "3.222"],
+              ["Theme Relevance", "12th", "3.333"],
+            ],
+          },
+          "Dead Man's Hand taught me how to adapt my production strategy to tighter deadlines while creating strategic depth through interconnected, individually simple gameplay systems.",
         ],
       },
     ],
