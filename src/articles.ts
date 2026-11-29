@@ -82,7 +82,7 @@ const articles: readonly PortfolioArticle[] = [
       "https://www.image2url.com/r2/default/images/1792389770042-0967b1d9-4f28-4169-b49a-f28c1fff9f05.png",
     tags: ["System Design", "Programming", "UI/UX"],
     quote: {
-      text: "Parry it!",
+      text: "“Parry it!”",
       speaker: "Maelle (Alicia) Dessendre",
       source: "Expedition 33",
     },
