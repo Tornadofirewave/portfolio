@@ -11,16 +11,23 @@ export type Discipline = (typeof disciplines)[number];
 
 type ArticleListItem = string | { label: string; text: string };
 
+type ArticleImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+type ArticleTable = {
+  headers: readonly string[];
+  rows: readonly (readonly string[])[];
+};
+
 export type ArticleSection = {
   heading: string;
   videoId?: string;
-  image?: {
-    src: string;
-    alt: string;
-    width: number;
-    height: number;
-  };
-  passages: readonly (string | readonly ArticleListItem[] | { subheading: string })[];
+  images?: readonly ArticleImage[];
+  passages: readonly (string | readonly ArticleListItem[] | { subheading: string } | ArticleTable)[];
 };
 
 type ArticleQuote = {
@@ -32,6 +39,7 @@ type ArticleQuote = {
 export type PortfolioArticle = {
   id: string;
   product: string;
+  event?: string;
   title: string;
   date: string;
   featured?: boolean;
@@ -40,6 +48,7 @@ export type PortfolioArticle = {
   tags: readonly Discipline[];
   award?: string;
   collaborators?: readonly string[];
+  introLead?: string;
   intro?: readonly string[];
   quote?: ArticleQuote;
   sections?: readonly ArticleSection[];
@@ -122,12 +131,14 @@ const articles: readonly PortfolioArticle[] = [
       },
       {
         heading: "Making Every Hit Count",
-        image: {
-          src: "https://www.image2url.com/r2/default/images/1792391240532-36937af7-4886-40dd-a8e5-ec413126731c.png",
-          alt: "Baseball minigame prototype with a pitcher facing a batter.",
-          width: 1919,
-          height: 1079,
-        },
+        images: [
+          {
+            src: "https://www.image2url.com/r2/default/images/1792391240532-36937af7-4886-40dd-a8e5-ec413126731c.png",
+            alt: "Baseball minigame prototype with a pitcher facing a batter.",
+            width: 1919,
+            height: 1079,
+          },
+        ],
         passages: [
           "The minigame began with a simple premise: swing the bat at the right moment.",
           "I developed a timing-based scoring system where the accuracy of the player's swing determines the quality of their hit. The closer the player gets to the ideal timing window, the better the outcome: Bunt, Single, Double, Triple, or Home Run.",
@@ -288,6 +299,154 @@ const articles: readonly PortfolioArticle[] = [
           "The project brought together narrative analysis, comedic writing, animation, and technical implementation to explore Undertale through a presentation that reflected the game's own personality.",
           "It was an opportunity to apply my programming experience beyond traditional gameplay development and explore how technical systems can empower storytelling.",
           "*Original Undertale characters and art assets credited to Toby Fox. Created as an academic project for GDIM 41: Games & Society at UCI.*",
+        ],
+      },
+    ],
+  },
+  {
+    id: "department-of-afterlife-management",
+    product: "D.A.M. (Department of Afterlife Management)",
+    event: "Jamsepticeye",
+    title: "Death Is an Opportunity | Building D.A.M. in Five Days",
+    date: "2025-10-10",
+    featured: true,
+    description:
+      "For my first-ever game jam, I challenged myself to independently develop a complete game within five days. The theme of Jamsepticeye was **\"Death is an Opportunity,\"** which led me to explore reincarnation as a second chance at life.",
+    thumbnail:
+      "https://www.image2url.com/r2/default/images/1795914982874-412befdd-28ba-4664-b6d9-801a3a2140a0.png",
+    tags: ["Design", "Programming", "UI/UX", "Art", "Narrative", "Production"],
+    award: "Solo Developer | 5 Days | 67th Overall / 1,165 Entries",
+    introLead:
+      "Welcome, officer. Today begins your first day at the Department of Afterlife Management. Determine if the next few souls are worthy of reincarnation, or would be better off erased. Meet your quotas, or you may meet a similar fate.",
+    intro: [
+      "But what if that opportunity had to be earned? And what if someone else was responsible for deciding whether you deserved it?",
+      "From this premise, D.A.M. was born | a morality-driven bureaucratic simulation inspired by Papers, Please. From programming and game design to original artwork, writing, UI/UX, and audio implementation, D.A.M. was an exercise in bringing every discipline of game development together under a single creative vision.",
+    ],
+    sections: [
+      {
+        heading: "Designing Moral Dilemmas",
+        videoId: "nFKd2-BrGZ0",
+        passages: [
+          "Taking inspiration from Papers, Please, I designed a gameplay loop where players assume the role of an afterlife management officer, determining which souls deserve reincarnation and which should be dismissed from existence.",
+          "I wanted to explore the game jam's theme from an unconventional perspective. Rather than giving the player an opportunity through death, I placed them in a position where they determine whether others deserve that opportunity.",
+          "Players investigate each soul's achievements, personal history, and relationships before making their decision. However, they must also satisfy a daily quota of reincarnations and dismissals.",
+          "Reincarnate too many souls with a negative influence on the world, or fail to meet the required quotas, and the player faces dismissal themselves.",
+          "As the number of souls increases each day, players must balance their moral judgment against the demands of a bureaucratic system.",
+        ],
+      },
+      {
+        heading: "What Do We Do With a Second Chance?",
+        images: [
+          {
+            src: "https://www.image2url.com/r2/default/images/1795914932763-1d1bd100-6e34-410c-8338-c7aa33f304ce.png",
+            alt: "Dialogue with a soul at the D.A.M. service window.",
+            width: 1919,
+            height: 1079,
+          },
+          {
+            src: "https://www.image2url.com/r2/default/images/1795915011817-b59149cb-793d-4d6b-bb4e-feb798ce92e2.png",
+            alt: "A second example of NPC dialogue in D.A.M.",
+            width: 1919,
+            height: 1079,
+          },
+        ],
+        passages: [
+          "Every NPC was given a unique identity, backstory, and set of relationships.",
+          "To further explore the theme of death as an opportunity, I designed a system where reincarnated characters could return having lived better or worse lives than their previous ones. Some characters consistently have a positive influence, while others are more inclined toward harmful behavior.",
+          "Giving someone another chance doesn't necessarily mean they'll make better use of it. Through this system, players can witness the consequences of reincarnation and reconsider their judgment of familiar characters.",
+          "This encourages players to evaluate the life a character has lived rather than relying entirely on their previous encounters with them.",
+        ],
+      },
+      {
+        heading: "Turning an Office Into an Interface",
+        images: [
+          {
+            src: "https://www.image2url.com/r2/default/images/1795915029626-0cb4531d-242e-445a-9044-287812908fd8.png",
+            alt: "A newspaper article used to investigate a soul's history.",
+            width: 1919,
+            height: 1079,
+          },
+          {
+            src: "https://www.image2url.com/r2/default/images/1795915080374-cee65ff4-1bf5-4ace-b232-ed674a6b2564.png",
+            alt: "The telephone's relationship panel with heart ratings.",
+            width: 1919,
+            height: 1077,
+          },
+        ],
+        passages: [
+          "I wanted the player's workspace to function as an interface of its own. Rather than presenting information exclusively through conventional menus, I incorporated interactive objects into the office environment.",
+          [
+            "**Newspaper and documents |** Reveal a character's achievements, history, and relevant life events.",
+            "**Rotary telephone |** Reveals personal relationships through a visual heart-based rating system.",
+            "**Decision buttons |** Allow players to reincarnate or dismiss the soul in front of them.",
+          ],
+          "Interactive objects darken when available for selection, communicating their availability while preserving the appearance of a physical workspace.",
+          "The consistent spatial layout allows players to develop familiarity with their investigative tools. While the characters and information change, the process of accessing that information remains consistent.",
+          "I also designed the title screen around the same office imagery, establishing the game's bureaucratic identity before the player begins their first day.",
+        ],
+      },
+      {
+        heading: "Giving the Afterlife an Identity",
+        passages: [
+          "I created all of the game's visual assets, including character designs, environmental artwork, interactive objects, interface elements, and the game's branding.",
+          { subheading: "Character Design" },
+          "I established a visual language where every NPC has an object for a head, giving each soul a recognizable silhouette and individual identity without relying on conventional facial features.",
+          { subheading: "Environmental Design" },
+          "For the office environment, I used a centered lighting gradient and architectural framing to direct the player's attention toward the current NPC.",
+          "Layered foreground and background elements allow characters to smoothly walk behind the office walls, creating the illusion of a physical service window within a two-dimensional environment.",
+          "Religious and cultural imagery decorates the office, acknowledging the diversity of beliefs surrounding death and the afterlife while complementing the game's DMV-inspired atmosphere.",
+          "Behind each character lies a dark void, into which characters fade when dismissed from existence.",
+        ],
+      },
+      {
+        heading: "Making Every Interaction Feel Physical",
+        passages: [
+          "I wanted the office to feel like a tangible workspace rather than a collection of menus.",
+          "Opening a newspaper is accompanied by the sound of flipping paper as the document slides into view. Interacting with the telephone plays the sound of a rotary phone receiver alongside the relationship panel's entrance animation.",
+          "I also created typewriter-style dialogue audio with randomized pitch variation, giving conversations a more expressive sound while reducing the repetition of individual audio samples.",
+          "By pairing interface animations with recognizable sounds, I reinforced the physicality of otherwise simple interactions and strengthened the connection between the interface and the game's environment.",
+        ],
+      },
+      {
+        heading: "Engineering for Content Creation",
+        passages: [
+          "With only five days of development time, I needed an efficient way to create and manage NPCs.",
+          "I developed a ScriptableObject-driven architecture in Unity, allowing character appearances, newspaper articles, relationships, and other NPC information to be authored as reusable data assets.",
+          "By separating character content from gameplay logic, I could expand the game's roster without rewriting the systems responsible for presenting information or evaluating player decisions.",
+          "This allowed me to dedicate more of my limited development time to character design, writing, and polish rather than repetitive implementation.",
+          "The project also served as an opportunity to develop my AI-assisted programming workflow while maintaining ownership of the game's design, technical architecture, and integration.",
+        ],
+      },
+      {
+        heading: "Managing Five Days of Development",
+        passages: [
+          "As the sole developer, I was responsible for managing the project's scope and allocating time across every development discipline.",
+          "I divided production into three stages:",
+          [
+            "**Day 1 | Concept and Prototyping:** Establish the game's creative direction, design the core gameplay loop, and begin implementing its foundational systems.",
+            "**Days 2–3 | Content Production:** Develop NPCs, character artwork, backstories, relationships, and supporting gameplay content.",
+            "**Days 4–5 | Polish and Expansion:** Refine the gameplay experience, polish audiovisual feedback, and introduce additional characters where time permitted.",
+          ],
+          "By prioritizing the foundational gameplay systems before expanding the game's content, I was able to manage the scope of the project while reserving time for refinement.",
+        ],
+      },
+      {
+        heading: "The Results",
+        passages: [
+          "D.A.M. was submitted to Jamsepticeye, a game jam hosted by Ducky Dev and Jacksepticeye, alongside 1,165 submissions.",
+          {
+            headers: ["Category", "Placement", "Score"],
+            rows: [
+              ["Visuals", "55th", "4.375"],
+              ["Overall", "67th", "3.938"],
+              ["Creativity", "87th", "4.062"],
+              ["Enjoyment", "110th", "3.750"],
+              ["Theme", "136th", "3.875"],
+            ],
+          },
+          "My first-ever game jam concluded with a placement in the **top 6% overall and top 5% in visuals.**",
+          "Beyond the results themselves, D.A.M. taught me how to manage the complete development pipeline of a game, balancing creative ambition with technical feasibility and the realities of a production deadline.",
+          "Most importantly, it gave me the opportunity to bring my experience across programming, design, art, audio, writing, UI/UX, and production together into a single, cohesive experience.",
         ],
       },
     ],

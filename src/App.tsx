@@ -170,6 +170,21 @@ function ArticleTags({ tags }: { tags: readonly Discipline[] }) {
   );
 }
 
+function ArticleText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, index) => {
+        if (index % 2 === 0) return part;
+        if (part.startsWith("**")) {
+          return <strong key={index}>{part.slice(2, -2)}</strong>;
+        }
+
+        return <em key={index}>{part.slice(1, -1)}</em>;
+      })}
+    </>
+  );
+}
+
 function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) {
   return (
     <div className="article-detail-sections">
@@ -187,39 +202,55 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
               allowFullScreen
             />
           )}
-          {section.image && (
-            <img
-              className="article-section-media article-section-image"
-              {...section.image}
-              loading="lazy"
-              decoding="async"
-            />
+          {section.images && (
+            <div className="article-section-media article-section-gallery">
+              {section.images.map((image) => (
+                <img
+                  className="article-section-image"
+                  key={image.src}
+                  {...image}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+            </div>
           )}
           {section.passages.map((passage, index) => {
             if (typeof passage === "string") {
-              return (
-                <p key={index}>
-                  {passage.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, partIndex) => {
-                    if (partIndex % 2 === 0) return part;
-                    if (part.startsWith("**")) {
-                      return <strong key={partIndex}>{part.slice(2, -2)}</strong>;
-                    }
-
-                    return <em key={partIndex}>{part.slice(1, -1)}</em>;
-                  })}
-                </p>
-              );
+              return <p key={index}><ArticleText text={passage} /></p>;
             }
 
             if ("subheading" in passage) {
               return <h4 key={index}>{passage.subheading}</h4>;
             }
 
+            if ("headers" in passage) {
+              return (
+                <div className="article-section-table-scroll" key={index}>
+                  <table className="article-section-table">
+                    <thead>
+                      <tr>
+                        {passage.headers.map((header) => <th key={header} scope="col">{header}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {passage.rows.map(([label, ...cells]) => (
+                        <tr key={label}>
+                          <th scope="row">{label}</th>
+                          {cells.map((cell, column) => <td key={column}>{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            }
+
             return (
               <ul key={index}>
                 {passage.map((item) =>
                   typeof item === "string" ? (
-                    <li key={item}>{item}</li>
+                    <li key={item}><ArticleText text={item} /></li>
                   ) : (
                     <li key={item.label}>
                       <strong>{item.label}:</strong>{" "}{item.text}
@@ -593,7 +624,7 @@ export default function Portfolio() {
                         <h2 className="article-title" id={`article-${article.id}-title`}>
                           {article.title}
                         </h2>
-                        <p className="article-description">{article.description}</p>
+                        <p className="article-description"><ArticleText text={article.description} /></p>
                       </div>
                       <p className="article-meta">
                         {article.featured && <span className="article-featured">Featured</span>}
@@ -639,6 +670,7 @@ export default function Portfolio() {
                     </h2>
                     <p className="article-detail-meta">
                       {activeArticle.product}{" | "}
+                      {activeArticle.event && `${activeArticle.event} | `}
                       <time dateTime={activeArticle.date}>
                         {articleDateFormat.format(new Date(activeArticle.date))}
                       </time>
@@ -651,9 +683,16 @@ export default function Portfolio() {
                         <strong>Collaborators:</strong>{" "}{activeArticle.collaborators.join(", ")}
                       </p>
                     )}
-                    <p className="article-detail-description">{activeArticle.description}</p>
+                    {activeArticle.introLead && (
+                      <p className="article-detail-description"><em>{activeArticle.introLead}</em></p>
+                    )}
+                    <p className="article-detail-description">
+                      <ArticleText text={activeArticle.description} />
+                    </p>
                     {activeArticle.intro?.map((paragraph) => (
-                      <p className="article-detail-description" key={paragraph}>{paragraph}</p>
+                      <p className="article-detail-description" key={paragraph}>
+                        <ArticleText text={paragraph} />
+                      </p>
                     ))}
                     {activeArticle.quote && (
                       <figure className="article-detail-quote">

@@ -742,6 +742,28 @@
   margin-bottom: 0;
 }
 
+.article-section-table-scroll {
+  max-width: 38rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+.article-section-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.article-section-table :is(th, td) {
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.article-section-table :is(th, td):not(:first-child) {
+  text-align: right;
+}
+
 .article-section-media {
   display: block;
   width: 100%;
@@ -756,8 +778,17 @@
   aspect-ratio: 16 / 9;
 }
 
+.article-section-gallery {
+  display: grid;
+  gap: 0.75rem;
+  background: none;
+}
+
 .article-section-image {
+  display: block;
+  width: 100%;
   height: auto;
+  border-radius: inherit;
 }
 
 .article-detail-thumbnail {
