@@ -784,6 +784,15 @@
   background: none;
 }
 
+.article-section-gallery-wide {
+  max-width: 72rem;
+}
+
+.article-section-gallery-wide a {
+  display: block;
+  border-radius: inherit;
+}
+
 .article-section-image {
   display: block;
   width: 100%;
@@ -823,7 +832,7 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
-  .article-section-media {
+  .article-section-media:not(.article-section-gallery-wide) {
     float: right;
     width: min(47%, 32rem);
     margin-left: clamp(1.25rem, 3vw, 2.5rem);

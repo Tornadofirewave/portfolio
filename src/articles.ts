@@ -9,6 +9,20 @@ export const disciplines = [
 
 export type Discipline = (typeof disciplines)[number];
 
+const subtagDisciplines = {
+  "Game Design": "Design",
+  "Level Design": "Design",
+  "System Design": "Design",
+  "Narrative Design": "Narrative",
+} as const satisfies Record<string, Discipline>;
+
+export type ArticleTag = Discipline | keyof typeof subtagDisciplines;
+
+export function matchesDiscipline(tags: readonly ArticleTag[], discipline: Discipline) {
+  const parents: Readonly<Partial<Record<ArticleTag, Discipline>>> = subtagDisciplines;
+  return tags.some((tag) => (parents[tag] ?? tag) === discipline);
+}
+
 type ArticleListItem = string | { label: string; text: string };
 
 type ArticleImage = {
@@ -27,6 +41,7 @@ export type ArticleSection = {
   heading: string;
   videoId?: string;
   images?: readonly ArticleImage[];
+  imageLayout?: "wide";
   passages: readonly (string | readonly ArticleListItem[] | { subheading: string } | ArticleTable)[];
 };
 
@@ -39,13 +54,13 @@ type ArticleQuote = {
 export type PortfolioArticle = {
   id: string;
   product: string;
-  event?: string;
+  projectContext?: string;
   title: string;
   date: string;
   featured?: boolean;
   description: string;
   thumbnail: string;
-  tags: readonly Discipline[];
+  tags: readonly ArticleTag[];
   award?: string;
   collaborators?: readonly string[];
   introLead?: string;
@@ -65,7 +80,7 @@ const articles: readonly PortfolioArticle[] = [
       "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. So, I asked myself why? Could I make it feel even better?",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792389770042-0967b1d9-4f28-4169-b49a-f28c1fff9f05.png",
-    tags: ["Design", "Programming", "UI/UX"],
+    tags: ["System Design", "Programming", "UI/UX"],
     quote: {
       text: "Parry it!",
       speaker: "Maelle (Alicia) Dessendre",
@@ -115,12 +130,12 @@ const articles: readonly PortfolioArticle[] = [
     id: "glass-soldier",
     product: "You're Gonna Be Famous",
     title: "Building a Baseball Minigame in Godot",
-    date: "2026-11-26",
+    date: "2025-11-08",
     description:
       "Having spent most of my game development experience working in Unity, You're Gonna Be Famous presented me with a new challenge: developing a physics-based baseball minigame in Godot and integrating it into an existing turn-based combat system.",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792389896341-9fd90646-993c-4e06-9a74-0412dff8eff1.png",
-    tags: ["Design", "Programming"],
+    tags: ["System Design", "Programming"],
     sections: [
       {
         heading: "Learning a New Engine",
@@ -306,8 +321,8 @@ const articles: readonly PortfolioArticle[] = [
   {
     id: "department-of-afterlife-management",
     product: "D.A.M. (Department of Afterlife Management)",
-    event: "Jamsepticeye",
-    title: "Death Is an Opportunity | Building D.A.M. in Five Days",
+    projectContext: "Jamsepticeye",
+    title: "Building D.A.M. in Five Days",
     date: "2025-10-10",
     featured: true,
     description:
@@ -453,8 +468,8 @@ const articles: readonly PortfolioArticle[] = [
   {
     id: "dead-mans-hand",
     product: "Dead Man's Hand",
-    event: "Fall 2025 VGDC ZotJam",
-    title: "Beyond the Grave | Building Dead Man's Hand",
+    projectContext: "Fall 2025 VGDC ZotJam",
+    title: "Building Dead Man's Hand",
     date: "2025-10-12",
     description:
       "For my second-ever game jam, I was given 48 hours to develop a game around the theme **\"Beyond the Grave.\"**",
@@ -549,6 +564,147 @@ const articles: readonly PortfolioArticle[] = [
             ],
           },
           "Dead Man's Hand taught me how to adapt my production strategy to tighter deadlines while creating strategic depth through interconnected, individually simple gameplay systems.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "flamebound-level-design",
+    product: "Flamebound",
+    projectContext: "Level Design Case Study",
+    title: "Designing the Player's Journey",
+    date: "2026-11-20",
+    description:
+      "Through mentorship from industry veteran Ray Almaden, whose level design experience spans franchises such as The Last of Us, Uncharted, Far Cry, and Halo, I began developing a more structured understanding of how to design levels that engage players mechanically, visually, and narratively.",
+    thumbnail:
+      "https://cdn.phototourl.com/anon/2026-11-29-041075ed-b3ee-4f51-ba71-60fb3baf6e02.jpg",
+    tags: ["Level Design", "Narrative"],
+    intro: [
+      "My goal was to apply these lessons to Flamebound, creating environments that balance meaningful exploration, engaging combat, mechanical progression, and character-driven storytelling.",
+    ],
+    sections: [
+      {
+        heading: "The Five Principles of Level Design",
+        passages: [
+          "One of the first lessons Ray introduced me to was five foundational principles for designing physical spaces.",
+          [
+            "**Metrics |** Establishing numerical measurements for objects and environments to maintain spatial consistency.",
+            "**Scaling |** Understanding the size of environmental elements relative to the player and how those relationships influence their experience.",
+            "**Framing |** Considering the player's journey as a sequence of compositions, deliberately directing their attention through the environment.",
+            "**Break 90 / Rectilinear |** Breaking away from rectangular geometry to introduce distinctive environmental features, focal points, and landmarks.",
+            "**Flatness |** Introducing elevation or the illusion of elevation to create spatial depth and more interesting environments.",
+          ],
+          "Although Flamebound is a top-down, two-dimensional RPG, these principles remain applicable. Environmental composition, relative scale, visual landmarks, and perceived elevation all contribute to how players interpret and navigate a space.",
+        ],
+      },
+      {
+        heading: "Designing the Experience Before the Environment",
+        passages: [
+          "Before designing individual rooms, I learned to establish the purpose each room serves within the larger player experience.",
+          "For Flamebound, I identified six primary room archetypes:",
+          [
+            "**Story |** Develop characters, relationships, and narrative progression.",
+            "**Puzzle |** Introduce, reinforce, or challenge the player's understanding of mechanics.",
+            "**Key |** Gate progression and encourage players to revisit previous areas.",
+            "**Hub |** Provide a central location connecting multiple experiences.",
+            "**Combat |** Challenge the player's mechanical understanding.",
+            "**Boss |** Serve as a mechanical or narrative culmination.",
+          ],
+          "The challenge is not simply designing interesting rooms individually, but understanding how they work together.",
+          "Too many consecutive story sequences can leave players mechanically disengaged, while uninterrupted combat can become exhausting. By deliberately alternating room types, I can create a rhythm between narrative development, mechanical engagement, and moments of reprieve.",
+        ],
+      },
+      {
+        heading: "Designing Freedom Within Structure",
+        passages: [
+          "Another important lesson was that open environments do not need to be completely unrestricted to feel organic.",
+          "Rather than designing one continuous space filled with content, I learned to compartmentalize larger environments into smaller pockets of authored experiences. Each pocket can have its own challenges, discoveries, rewards, and narrative moments while remaining connected to the larger area.",
+          "I also learned to approach difficulty progression as a series of hills and valleys rather than a constant upward slope.",
+          "Encounters gradually become more demanding, but moments of lower intensity allow players to recover, explore, and prepare for upcoming challenges.",
+          "The goal is to create a sense of freedom while maintaining deliberate control over the pacing of the experience.",
+        ],
+      },
+      {
+        heading: "Case Study | Deltarune Chapter 4",
+        imageLayout: "wide",
+        images: [
+          {
+            src: "https://cdn.phototourl.com/anon/2026-11-29-9eb63b09-579e-431b-aa30-9ebc80b40866.png",
+            alt: "Level progression diagram for the first major area in Deltarune Chapter 4.",
+            width: 2048,
+            height: 1372,
+          },
+        ],
+        passages: [
+          "Before applying these principles to Flamebound, I studied one of its primary inspirations, Deltarune Chapter 4.",
+          "I mapped out the progression of its first major area, identifying room archetypes, mechanical introductions, narrative beats, progression gates, rewards, and opportunities for exploration.",
+          "Through this exercise, I learned that linear progression is not inherently restrictive. What matters is how the player engages with the space along the way.",
+          "Deltarune frequently recontextualizes previously visited areas through newly acquired abilities, keys, and optional encounters. Familiar environments become opportunities for new experiences rather than simply spaces the player has already completed.",
+          "The exercise also helped me understand how narrative sequences can be distributed throughout a level without overwhelming its mechanical pacing.",
+        ],
+      },
+      {
+        heading: "First Application | Designing Flamebound's Grotto",
+        imageLayout: "wide",
+        images: [
+          {
+            src: "https://cdn.phototourl.com/anon/2026-11-29-ead07da9-f145-4bf1-a646-3675ac1259f0.png",
+            alt: "First draft diagram of Flamebound's Grotto routes, encounters, and story sequences.",
+            width: 2048,
+            height: 1372,
+          },
+        ],
+        passages: [
+          "With these lessons in mind, I developed a complete conceptual level layout for Flamebound's second major area.",
+          "I planned interconnected routes, optional encounters, mechanical tutorials, progression gates, secret bosses, and narrative sequences.",
+          "Rather than treating narrative and gameplay as separate experiences, I began designing rooms around how they could reinforce one another. Character conflicts could influence mechanical challenges, while newly introduced mechanics could provide opportunities to revisit earlier environments.",
+          "However, my first draft revealed a problem.",
+          "I had packed so much information into the diagram that it became difficult to communicate the actual level progression. While the document was useful to me as its designer, it was overwhelming as a collaborative production resource.",
+          "A level design document needs to be understandable to more than the person who created it.",
+        ],
+      },
+      {
+        heading: "Iterating on the Design Process",
+        imageLayout: "wide",
+        images: [
+          {
+            src: "https://cdn.phototourl.com/anon/2026-11-29-041075ed-b3ee-4f51-ba71-60fb3baf6e02.jpg",
+            alt: "Second draft of the Grotto in Miro with color-coded rooms, routes, and planning notes.",
+            width: 1932,
+            height: 517,
+          },
+        ],
+        passages: [
+          "After receiving further feedback from Ray, I transitioned my level planning into Miro and reconsidered how I communicated design information.",
+          "I established a color-coded visual language for different room types, organized progression into clearly defined sections, and separated the primary route from optional experiences.",
+          "Rather than embedding entire narrative sequences into the layout, I reduced them to their essential story beats, reserving more detailed narrative discussions for dedicated documents and team meetings.",
+          "This made the level progression easier to follow while preserving the creative intentions behind each room.",
+          "I also introduced additional layers of planning through color-coded notes, allowing me to visualize:",
+          [
+            "Enemy distribution and encounter variety.",
+            "Loot placement and reward frequency.",
+            "Save points and moments of reprieve.",
+            "Mechanical introductions and character progression.",
+            "Optional content and progression requirements.",
+          ],
+          "With this structure, I could evaluate the area as a complete experience rather than a collection of individual rooms.",
+        ],
+      },
+      {
+        heading: "Connecting Narrative and Level Design",
+        passages: [
+          "For a character-driven RPG like Flamebound, level design is also a storytelling tool.",
+          "The order in which players encounter challenges, discover new locations, and experience character interactions influences how they interpret the narrative.",
+          "By planning story beats alongside combat, puzzles, exploration, and rewards, I can give important narrative moments room to breathe while maintaining mechanical engagement.",
+          "My goal is for players to experience the story through their journey rather than simply between gameplay sequences.",
+        ],
+      },
+      {
+        heading: "What I Learned",
+        passages: [
+          "This process fundamentally changed how I approach level design.",
+          "I learned to consider not only what exists within an environment, but why it exists, when the player encounters it, and how it contributes to the larger experience.",
+          "Equally important, I learned that communicating a design is a skill of its own. A compelling level concept becomes significantly more useful when its progression, intentions, and requirements can be understood by the people responsible for bringing it to life.",
         ],
       },
     ],

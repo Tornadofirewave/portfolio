@@ -3,8 +3,10 @@ import { flushSync } from "react-dom";
 import { transitionArticle } from "./articleTransition";
 import {
   disciplines,
+  matchesDiscipline,
   sortedArticles,
   type ArticleSection,
+  type ArticleTag,
   type Discipline,
   type PortfolioArticle,
 } from "./articles";
@@ -162,7 +164,7 @@ function ArticleThumbnail({ source, expanded = false }: { source: string; expand
   );
 }
 
-function ArticleTags({ tags }: { tags: readonly Discipline[] }) {
+function ArticleTags({ tags }: { tags: readonly ArticleTag[] }) {
   return (
     <ul className="article-tags" aria-label="Disciplines">
       {tags.map((tag) => <li key={tag}>{tag}</li>)}
@@ -203,16 +205,30 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
             />
           )}
           {section.images && (
-            <div className="article-section-media article-section-gallery">
-              {section.images.map((image) => (
-                <img
-                  className="article-section-image"
-                  key={image.src}
-                  {...image}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ))}
+            <div className={`article-section-media article-section-gallery${section.imageLayout === "wide" ? " article-section-gallery-wide" : ""}`}>
+              {section.images.map((image) => {
+                const picture = (
+                  <img
+                    className="article-section-image"
+                    key={image.src}
+                    {...image}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                );
+
+                return section.imageLayout === "wide" ? (
+                  <a
+                    key={image.src}
+                    href={image.src}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Open full-size image. ${image.alt}`}
+                  >
+                    {picture}
+                  </a>
+                ) : picture;
+              })}
             </div>
           )}
           {section.passages.map((passage, index) => {
@@ -293,7 +309,7 @@ export default function Portfolio() {
   const visibleArticles = sortedArticles.filter(
     (article) =>
       article.title.toLowerCase().includes(searchTerm) &&
-      selectedTags.every((tag) => article.tags.includes(tag)),
+      selectedTags.every((tag) => matchesDiscipline(article.tags, tag)),
   );
   const hasVisibleArticles = visibleArticles.length > 0;
 
@@ -670,7 +686,7 @@ export default function Portfolio() {
                     </h2>
                     <p className="article-detail-meta">
                       {activeArticle.product}{" | "}
-                      {activeArticle.event && `${activeArticle.event} | `}
+                      {activeArticle.projectContext && `${activeArticle.projectContext} | `}
                       <time dateTime={activeArticle.date}>
                         {articleDateFormat.format(new Date(activeArticle.date))}
                       </time>
