@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { transitionArticle } from "./articleTransition";
 import {
@@ -16,6 +16,19 @@ const articleDateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
 });
+
+const articleHashPrefix = "#article/";
+
+function articleFromLocation() {
+  const { hash } = window.location;
+  return hash.startsWith(articleHashPrefix)
+    ? sortedArticles.find((article) => article.id === hash.slice(articleHashPrefix.length)) ?? null
+    : null;
+}
+
+function articleStart(view: HTMLElement) {
+  return window.scrollY + view.getBoundingClientRect().top - 16;
+}
 
 const shortcuts = [
   {
@@ -289,12 +302,14 @@ export default function Portfolio() {
   const [selectedTags, setSelectedTags] = useState<Discipline[]>([]);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [notice, setNotice] = useState("");
-  const [activeArticle, setActiveArticle] = useState<PortfolioArticle | null>(null);
+  const [activeArticle, setActiveArticle] = useState(articleFromLocation);
   const tagSearchRef = useRef<HTMLInputElement>(null);
   const articleStageRef = useRef<HTMLDivElement>(null);
   const gridViewRef = useRef<HTMLDivElement>(null);
   const detailViewRef = useRef<HTMLDivElement>(null);
   const articleTransitioning = useRef(false);
+  const historyBackPending = useRef(false);
+  const gridScrollTop = useRef(0);
   const gridOrigin = useRef<{
     button: HTMLButtonElement;
     thumbnail: HTMLElement;
@@ -331,31 +346,43 @@ export default function Portfolio() {
     closeTagPicker();
   }
 
-  async function openArticle(article: PortfolioArticle, button: HTMLButtonElement) {
+  function showArticleDirectly(article: PortfolioArticle) {
+    gridOrigin.current = null;
+    flushSync(() => setActiveArticle(article));
+    const view = detailViewRef.current;
+    if (view) {
+      window.scrollTo({ top: articleStart(view), behavior: "instant" });
+      view.querySelector<HTMLElement>(".article-detail-title")?.focus({ preventScroll: true });
+    }
+  }
+
+  async function openArticle(article: PortfolioArticle) {
     const stage = articleStageRef.current;
     const from = gridViewRef.current;
-    const thumbnail = button.parentElement?.querySelector<HTMLElement>(".article-thumbnail");
-    if (articleTransitioning.current || !stage || !from || !thumbnail) return;
+    const button = from?.querySelector<HTMLButtonElement>(
+      `[aria-labelledby="article-${article.id}-title"]`,
+    );
+    const thumbnail = button?.parentElement?.querySelector<HTMLElement>(".article-thumbnail");
 
-    articleTransitioning.current = true;
-    gridOrigin.current = { button, thumbnail, viewportTop: button.getBoundingClientRect().top };
+    gridScrollTop.current = window.scrollY;
     closeTagPicker();
-
-    try {
-      await transitionArticle("open", stage, from, thumbnail, () => {
-        flushSync(() => setActiveArticle(article));
-        const view = detailViewRef.current!;
-        return {
-          view,
-          thumbnail: view.querySelector<HTMLElement>(".article-detail-thumbnail")!,
-          focus: view.querySelector<HTMLElement>(".article-detail-title")!,
-          scrollTop: window.scrollY + view.getBoundingClientRect().top - 16,
-          copy: view.querySelector<HTMLElement>(".article-detail-copy")!,
-        };
-      });
-    } finally {
-      articleTransitioning.current = false;
+    if (!stage || !from || !button || !thumbnail) {
+      showArticleDirectly(article);
+      return;
     }
+
+    gridOrigin.current = { button, thumbnail, viewportTop: button.getBoundingClientRect().top };
+    await transitionArticle("open", stage, from, thumbnail, () => {
+      flushSync(() => setActiveArticle(article));
+      const view = detailViewRef.current!;
+      return {
+        view,
+        thumbnail: view.querySelector<HTMLElement>(".article-detail-thumbnail")!,
+        focus: view.querySelector<HTMLElement>(".article-detail-title")!,
+        scrollTop: articleStart(view),
+        copy: view.querySelector<HTMLElement>(".article-detail-copy")!,
+      };
+    });
   }
 
   async function closeArticle() {
@@ -364,22 +391,75 @@ export default function Portfolio() {
     const view = gridViewRef.current;
     const origin = gridOrigin.current;
     const thumbnail = from?.querySelector<HTMLElement>(".article-detail-thumbnail");
-    if (articleTransitioning.current || !stage || !from || !view || !origin || !thumbnail) return;
+    gridOrigin.current = null;
+    if (!stage || !from || !view || !origin?.button.isConnected || !thumbnail) {
+      flushSync(() => setActiveArticle(null));
+      window.scrollTo({ top: gridScrollTop.current, behavior: "instant" });
+      view?.querySelector<HTMLElement>(".article-search")?.focus({ preventScroll: true });
+      return;
+    }
 
+    await transitionArticle("return", stage, from, thumbnail, () => {
+      flushSync(() => setActiveArticle(null));
+      return {
+        view,
+        thumbnail: origin.thumbnail,
+        focus: origin.button,
+        scrollTop: window.scrollY + origin.button.getBoundingClientRect().top - origin.viewportTop,
+      };
+    });
+  }
+
+  async function syncArticleLocation() {
+    if (articleTransitioning.current) return;
     articleTransitioning.current = true;
     try {
-      await transitionArticle("return", stage, from, thumbnail, () => {
-        flushSync(() => setActiveArticle(null));
-        return {
-          view,
-          thumbnail: origin.thumbnail,
-          focus: origin.button,
-          scrollTop: window.scrollY + origin.button.getBoundingClientRect().top - origin.viewportTop,
-        };
-      });
+      while (true) {
+        const article = articleFromLocation();
+        const currentId = detailViewRef.current?.dataset.articleId;
+        if (article?.id === currentId) return;
+
+        if (!article) await closeArticle();
+        else if (currentId) showArticleDirectly(article);
+        else await openArticle(article);
+      }
     } finally {
-      gridOrigin.current = null;
       articleTransitioning.current = false;
+    }
+  }
+
+  const onArticleHistoryChange = useEffectEvent(() => {
+    historyBackPending.current = false;
+    void syncArticleLocation();
+  });
+
+  useEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    window.addEventListener("popstate", onArticleHistoryChange);
+    const article = detailViewRef.current;
+    if (article) window.scrollTo({ top: articleStart(article), behavior: "instant" });
+
+    return () => {
+      window.removeEventListener("popstate", onArticleHistoryChange);
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, []);
+
+  function navigateToArticle(article: PortfolioArticle) {
+    if (articleTransitioning.current || detailViewRef.current) return;
+    window.history.pushState({ portfolioArticle: article.id }, "", articleHashPrefix + article.id);
+    void syncArticleLocation();
+  }
+
+  function navigateToGrid() {
+    if (articleTransitioning.current || historyBackPending.current || !activeArticle) return;
+    if (window.history.state?.portfolioArticle === activeArticle.id) {
+      historyBackPending.current = true;
+      window.history.back();
+    } else {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      void syncArticleLocation();
     }
   }
 
@@ -653,7 +733,7 @@ export default function Portfolio() {
                       className="article-open"
                       type="button"
                       aria-labelledby={`article-${article.id}-title`}
-                      onClick={(event) => openArticle(article, event.currentTarget)}
+                      onClick={() => navigateToArticle(article)}
                     />
                   </article>
                 ))}
@@ -663,16 +743,17 @@ export default function Portfolio() {
             {activeArticle && (
               <div
                 className="article-detail-view"
+                data-article-id={activeArticle.id}
                 ref={detailViewRef}
                 onKeyDown={(event) => {
-                  if (event.key === "Escape") closeArticle();
+                  if (event.key === "Escape") navigateToGrid();
                 }}
               >
                 <button
                   className="article-back"
                   type="button"
                   aria-label="Back to articles"
-                  onClick={closeArticle}
+                  onClick={navigateToGrid}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20 12H4m7-7-7 7 7 7" />
