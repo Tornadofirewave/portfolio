@@ -77,7 +77,7 @@ const articles: readonly PortfolioArticle[] = [
     date: "2026-11-26",
     featured: true,
     description:
-      "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. So, I asked myself why? Could I make it feel even better?",
+      "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. So, I asked myself why? Could I make a version of the mechanic that my friend enjoys?",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792389770042-0967b1d9-4f28-4169-b49a-f28c1fff9f05.png",
     tags: ["System Design", "Programming", "UI/UX"],
