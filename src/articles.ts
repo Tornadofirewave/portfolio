@@ -335,7 +335,7 @@ const articles: readonly PortfolioArticle[] = [
       "Welcome, officer. Today begins your first day at the Department of Afterlife Management. Determine if the next few souls are worthy of reincarnation, or would be better off erased. Meet your quotas, or you may meet a similar fate.",
     intro: [
       "But what if that opportunity had to be earned? And what if someone else was responsible for deciding whether you deserved it?",
-      "From this premise, D.A.M. was born | a morality-driven bureaucratic simulation inspired by Papers, Please. From programming and game design to original artwork, writing, UI/UX, and audio implementation, D.A.M. was an exercise in bringing every discipline of game development together under a single creative vision.",
+      "From this premise came D.A.M., a morality-driven bureaucratic simulation inspired by Papers, Please. From programming and game design to original artwork, writing, UI/UX, and audio implementation, D.A.M. was an exercise in bringing every discipline of game development together under a single creative vision.",
     ],
     sections: [
       {
@@ -391,9 +391,9 @@ const articles: readonly PortfolioArticle[] = [
         passages: [
           "I wanted the player's workspace to function as an interface of its own. Rather than presenting information exclusively through conventional menus, I incorporated interactive objects into the office environment.",
           [
-            "**Newspaper and documents |** Reveal a character's achievements, history, and relevant life events.",
-            "**Rotary telephone |** Reveals personal relationships through a visual heart-based rating system.",
-            "**Decision buttons |** Allow players to reincarnate or dismiss the soul in front of them.",
+            "**The newspaper and documents** reveal a character's achievements, history, and relevant life events.",
+            "**The rotary telephone** reveals personal relationships through a visual heart-based rating system.",
+            "**Decision buttons** allow players to reincarnate or dismiss the soul in front of them.",
           ],
           "Interactive objects darken when available for selection, communicating their availability while preserving the appearance of a physical workspace.",
           "The consistent spatial layout allows players to develop familiarity with their investigative tools. While the characters and information change, the process of accessing that information remains consistent.",
@@ -479,7 +479,7 @@ const articles: readonly PortfolioArticle[] = [
     award: "Solo Developer | 48 Hours | 8th Overall",
     intro: [
       "With a significantly shorter development window than my previous game jam, I utilized freely available art and audio assets to prioritize programming, systems design, and UI/UX.",
-      "The result was Dead Man's Hand | a blackjack-inspired roguelike centered around resource management, sacrifice, and financial risk.",
+      "The result was Dead Man's Hand, a blackjack-inspired roguelike centered around resource management, sacrifice, and financial risk.",
     ],
     sections: [
       {
@@ -504,9 +504,9 @@ const articles: readonly PortfolioArticle[] = [
         passages: [
           "To incorporate the jam's theme into the core gameplay, I designed a system where players can call upon previously used or discarded cards to modify their earnings.",
           [
-            "**Numerical Cards |** Add a flat amount to earnings.",
-            "**Royal Cards |** Multiply money earned.",
-            "**Aces |** Multiply the base payout.",
+            "**Numerical cards** add a flat amount to earnings.",
+            "**Royal cards** multiply money earned.",
+            "**Aces** multiply the base payout.",
           ],
           "Once called, a card is permanently burned.",
           "This gives every card two strategic purposes: its immediate value in reaching 21 and its potential value in the graveyard. Players must decide whether to sacrifice their resources now or preserve them for more demanding rounds.",
@@ -588,11 +588,11 @@ const articles: readonly PortfolioArticle[] = [
         passages: [
           "One of the first lessons Ray introduced me to was five foundational principles for designing physical spaces.",
           [
-            "**Metrics |** Establishing numerical measurements for objects and environments to maintain spatial consistency.",
-            "**Scaling |** Understanding the size of environmental elements relative to the player and how those relationships influence their experience.",
-            "**Framing |** Considering the player's journey as a sequence of compositions, deliberately directing their attention through the environment.",
-            "**Break 90 / Rectilinear |** Breaking away from rectangular geometry to introduce distinctive environmental features, focal points, and landmarks.",
-            "**Flatness |** Introducing elevation or the illusion of elevation to create spatial depth and more interesting environments.",
+            "**Metrics** establish measurements for objects and environments to maintain spatial consistency.",
+            "**Scaling** considers the size of environmental elements relative to the player and how that relationship shapes their experience.",
+            "**Framing** treats the player's journey as a sequence of compositions that direct their attention through the environment.",
+            "**Break 90 / Rectilinear** uses departures from rectangular geometry to create distinctive environmental features, focal points, and landmarks.",
+            "**Flatness** considers how real or perceived elevation creates spatial depth and makes environments more interesting.",
           ],
           "Although Flamebound is a top-down, two-dimensional RPG, these principles remain applicable. Environmental composition, relative scale, visual landmarks, and perceived elevation all contribute to how players interpret and navigate a space.",
         ],
@@ -603,12 +603,12 @@ const articles: readonly PortfolioArticle[] = [
           "Before designing individual rooms, I learned to establish the purpose each room serves within the larger player experience.",
           "For Flamebound, I identified six primary room archetypes:",
           [
-            "**Story |** Develop characters, relationships, and narrative progression.",
-            "**Puzzle |** Introduce, reinforce, or challenge the player's understanding of mechanics.",
-            "**Key |** Gate progression and encourage players to revisit previous areas.",
-            "**Hub |** Provide a central location connecting multiple experiences.",
-            "**Combat |** Challenge the player's mechanical understanding.",
-            "**Boss |** Serve as a mechanical or narrative culmination.",
+            "**Story** rooms develop characters and relationships and advance the narrative.",
+            "**Puzzle** rooms introduce mechanics or reinforce and challenge the player's understanding of them.",
+            "**Key** rooms gate progression and encourage players to revisit previous areas.",
+            "**Hub** rooms provide a central location connecting multiple experiences.",
+            "**Combat** rooms challenge the player's mechanical understanding.",
+            "**Boss** rooms serve as a mechanical or narrative culmination.",
           ],
           "The challenge is not simply designing interesting rooms individually, but understanding how they work together.",
           "Too many consecutive story sequences can leave players mechanically disengaged, while uninterrupted combat can become exhausting. By deliberately alternating room types, I can create a rhythm between narrative development, mechanical engagement, and moments of reprieve.",
@@ -625,7 +625,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Case Study | Deltarune Chapter 4",
+        heading: "Deltarune Chapter 4 Case Study",
         imageLayout: "wide",
         images: [
           {
@@ -644,7 +644,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "First Application | Designing Flamebound's Grotto",
+        heading: "Applying the Principles to Flamebound's Grotto",
         imageLayout: "wide",
         images: [
           {
