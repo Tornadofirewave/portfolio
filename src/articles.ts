@@ -59,6 +59,9 @@ export type PortfolioArticle = {
   date: string;
   featured?: boolean;
   description: string;
+  overview: string;
+  contributions: readonly string[];
+  featuredMedia: { kind: "video" | "image"; sectionIndex: number };
   thumbnail: string;
   tags: readonly ArticleTag[];
   award?: string;
@@ -66,12 +69,20 @@ export type PortfolioArticle = {
   introLead?: string;
   intro?: readonly string[];
   quote?: ArticleQuote;
-  sections?: readonly ArticleSection[];
+  sections: readonly ArticleSection[];
 };
 
 const articles: readonly PortfolioArticle[] = [
   {
     id: "flamebound",
+    overview: "Flamebound is a character-driven RPG. Its timing-based parry system lets players turn a successful defense into an active counterattack.",
+    contributions: [
+      "Designed and implemented a multi-hit parry and a button-mash counterattack with diminishing damage per press.",
+      "Assigned separate parry inputs to three party members and tuned glow colors, audio cues, and projectile speeds to make attacks readable.",
+      "Built hitstop, layered audio, and visual effects that scale with the incoming hit, then added clearer counterattack prompts based on playtest feedback.",
+      "Extended the mechanic into a Collaboration skill with a ricocheting projectile that gains speed and damage on each parry.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 2 },
     product: "Flamebound",
     title: "Building Flamebound’s Parry Mechanic",
     date: "2026-11-26",
@@ -128,6 +139,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "glass-soldier",
+    overview: "You’re Gonna Be Famous is a turn-based game with a physics-based baseball minigame built in Godot.",
+    contributions: [
+      "Built the batting minigame in Godot and integrated it into the existing turn-based combat system.",
+      "Implemented swing timing and five hit outcomes, from bunt to home run.",
+      "Programmed four randomized pitch behaviors that vary speed or trajectory.",
+    ],
+    featuredMedia: { kind: "image", sectionIndex: 1 },
     product: "You're Gonna Be Famous",
     title: "Building a Baseball Minigame in Godot",
     date: "2025-11-08",
@@ -184,6 +202,14 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "blink-paralysis",
+    overview: "Blink Paralysis is a horror game made by a six-person team in 48 hours. Players watch for visual and audio anomalies, then report what they noticed.",
+    contributions: [
+      "Led production from concept to submission, setting scope and coordinating the schedule across disciplines.",
+      "Designed the observation and reporting loop and randomized difficulty progression.",
+      "Built anomaly-authoring tools that reduced implementation from about five minutes to a few clicks per anomaly.",
+      "Designed and implemented the interfaces for both gameplay phases and directed the art and audio teams.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 0 },
     product: "Blink Paralysis",
     title: "Building a Horror Game in 48 Hours",
     date: "2026-01-26",
@@ -250,6 +276,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "undertale-talk-show",
+    overview: "An animated talk show built in Unity for a UCI Games & Society course. Three Undertale characters present different readings of the game’s story.",
+    contributions: [
+      "Built a ScriptableObject-driven cutscene system in Unity with reusable actions for animation, scene objects, and dialogue.",
+      "Implemented custom dialogue boxes styled after Undertale.",
+      "Used the system to stage the presentation and control the timing of dialogue, transitions, and animation.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 3 },
     product: "University of California, Irvine",
     title: "Turning Unity Into a Stage: Undertale Talk Show",
     date: "2025-11-09",
@@ -320,6 +353,14 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "department-of-afterlife-management",
+    overview: "A five-day solo game jam project about an afterlife clerk who investigates souls and decides whom to reincarnate while meeting daily quotas.",
+    contributions: [
+      "Designed and programmed the investigation, judgment, and quota systems, including returning souls whose lives change after reincarnation.",
+      "Wrote NPC dialogue, backstories, and relationships. Created all visual assets, including characters, environments, interface elements, and branding.",
+      "Designed the office as an interactive interface and implemented animations, sound cues, and pitch-varied dialogue audio.",
+      "Built ScriptableObject tools in Unity to author NPC data and managed the project from prototype through submission.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 0 },
     product: "D.A.M. (Department of Afterlife Management)",
     projectContext: "Jamsepticeye",
     title: "Building D.A.M. in Five Days",
@@ -467,6 +508,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "dead-mans-hand",
+    overview: "A blackjack-inspired roguelike built solo in 48 hours. Players balance payouts, card sacrifices, and upgrades against a recurring financial target.",
+    contributions: [
+      "Designed the blackjack loop, graveyard card sacrifices, and upgrade economy around limited actions and recurring payments.",
+      "Programmed hand evaluation, deck and graveyard management, payouts, upgrades, and round progression.",
+      "Designed the play interface, projected earnings preview, and upgrade shop. Used available art and audio assets to focus jam time on gameplay and UI.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 0 },
     product: "Dead Man's Hand",
     projectContext: "Fall 2025 VGDC ZotJam",
     title: "Building Dead Man's Hand",
@@ -570,6 +618,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "flamebound-level-design",
+    overview: "A level-design case study for the Grotto, the second major area of Flamebound. The plan brings combat, puzzles, exploration, and character-driven story beats into one route map.",
+    contributions: [
+      "Mapped a reference level from Deltarune Chapter 4 and defined six room archetypes for Flamebound.",
+      "Designed the Grotto’s main and optional routes, encounters, tutorials, gates, rewards, secrets, and story beats.",
+      "Revised the layout in Miro after feedback, color-coding rooms and separating the main route from optional content to make progression easier for the team to read.",
+    ],
+    featuredMedia: { kind: "image", sectionIndex: 5 },
     product: "Flamebound",
     projectContext: "Level Design Case Study",
     title: "Designing the Player's Journey",
