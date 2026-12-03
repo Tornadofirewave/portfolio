@@ -59,6 +59,9 @@ export type PortfolioArticle = {
   date: string;
   featured?: boolean;
   description: string;
+  overview: string;
+  contributions: readonly string[];
+  featuredMedia: { kind: "video" | "image"; sectionIndex: number };
   thumbnail: string;
   tags: readonly ArticleTag[];
   award?: string;
@@ -66,18 +69,26 @@ export type PortfolioArticle = {
   introLead?: string;
   intro?: readonly string[];
   quote?: ArticleQuote;
-  sections?: readonly ArticleSection[];
+  sections: readonly ArticleSection[];
 };
 
 const articles: readonly PortfolioArticle[] = [
   {
     id: "flamebound",
+    overview: "Flamebound is a character-driven RPG. Its timing-based parry system lets players turn a successful defense into an active counterattack.",
+    contributions: [
+      "Designed and implemented a multi-hit parry and a button-mash counterattack with diminishing damage per press.",
+      "Assigned separate parry inputs to three party members and tuned glow colors, audio cues, and projectile speeds to make attacks readable.",
+      "Built hitstop, layered audio, and visual effects that scale with the incoming hit, then added clearer counterattack prompts based on playtest feedback.",
+      "Extended the mechanic into a Collaboration skill with a ricocheting projectile that gains speed and damage on each parry.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 2 },
     product: "Flamebound",
     title: "Building Flamebound’s Parry Mechanic",
     date: "2026-11-26",
     featured: true,
     description:
-      "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. So, I asked myself why? Could I make it feel even better?",
+      "Flamebound’s parry mechanic started with a question. While I was watching a friend play Expedition 33, he told me the parry felt unsatisfying. So, I asked myself why? Could I make a version of the mechanic that my friend enjoys?",
     thumbnail:
       "https://www.image2url.com/r2/default/images/1792389770042-0967b1d9-4f28-4169-b49a-f28c1fff9f05.png",
     tags: ["System Design", "Programming", "UI/UX"],
@@ -100,10 +111,10 @@ const articles: readonly PortfolioArticle[] = [
         videoId: "LB05QYl8paE",
         passages: [
           "Hurray, we got it working! But why did it feel like I was parrying wet noodles?",
-          { subheading: "Making parries feel punchy" },
+          { subheading: "Making Parries Feel Punchy" },
           "I watched GDC talks and Game Maker’s Toolkit, then replayed short clips from Expedition 33 to see what made each parry feel weighty. I used hitstop, layered sound effects, chromatic aberration, visual distortion, and particles to make the impact of a successful parry feel immediate.",
           "I also slowed the game down briefly at the start of the counterattack, giving players a moment to switch from defending to attacking.",
-          { subheading: "Showing who needs to parry" },
+          { subheading: "Showing Who Needs to Parry" },
           "Each of the three party members got their own parry key. Players now had to read who was being attacked as well as when to press the key. This made them more identifiable, not only as characters, but as game mechanics.",
           "I gave each character a distinct glow color during their parry window. A quiet tick tells players when the window opens, and I tuned projectile speed to give them time to recognize the attack and react.",
         ],
@@ -118,7 +129,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Extension: Defense Is The Best Offense",
+        heading: "Extension: Defense Is the Best Offense",
         videoId: "3oUg5H8LhnA",
         passages: [
           "I used parrying in a Collaboration skill, where party members team up for an attack. One character throws a projectile that ricochets off the enemy. Each time you parry it back, it moves faster and hits harder. The attack ends after enough bounces, or early if you miss a parry.",
@@ -128,6 +139,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "glass-soldier",
+    overview: "You’re Gonna Be Famous is a turn-based game with a physics-based baseball minigame built in Godot.",
+    contributions: [
+      "Built the batting minigame in Godot and integrated it into the existing turn-based combat system.",
+      "Implemented swing timing and five hit outcomes, from bunt to home run.",
+      "Programmed four randomized pitch behaviors that vary speed or trajectory.",
+    ],
+    featuredMedia: { kind: "image", sectionIndex: 1 },
     product: "You're Gonna Be Famous",
     title: "Building a Baseball Minigame in Godot",
     date: "2025-11-08",
@@ -184,6 +202,14 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "blink-paralysis",
+    overview: "Blink Paralysis is a horror game made by a six-person team in 48 hours. Players watch for visual and audio anomalies, then report what they noticed.",
+    contributions: [
+      "Led production from concept to submission, setting scope and coordinating the schedule across disciplines.",
+      "Designed the observation and reporting loop and randomized difficulty progression.",
+      "Built anomaly-authoring tools that reduced implementation from about five minutes to a few clicks per anomaly.",
+      "Designed and implemented the interfaces for both gameplay phases and directed the art and audio teams.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 0 },
     product: "Blink Paralysis",
     title: "Building a Horror Game in 48 Hours",
     date: "2026-01-26",
@@ -198,7 +224,7 @@ const articles: readonly PortfolioArticle[] = [
     ],
     sections: [
       {
-        heading: "Designing Fear Through Observation",
+        heading: "Designing Fear through Observation",
         videoId: "ytM-0acojOQ",
         passages: [
           "Drawing inspiration from Five Nights at Freddy’s and anomaly-based horror games, I designed a gameplay loop around two distinct phases:",
@@ -211,7 +237,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Turning Five Minutes Into a Few Clicks",
+        heading: "Turning Five Minutes into a Few Clicks",
         passages: [
           "With only 48 hours to develop the game, every minute mattered.",
           "Initially, implementing an individual anomaly took approximately five minutes. Recognizing that this process would become a production bottleneck as our content library expanded, I developed custom tooling that reduced anomaly implementation to just a few clicks.",
@@ -250,8 +276,15 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "undertale-talk-show",
+    overview: "An animated talk show built in Unity for a UCI Games & Society course. Three Undertale characters present different readings of the game’s story.",
+    contributions: [
+      "Built a ScriptableObject-driven cutscene system in Unity with reusable actions for animation, scene objects, and dialogue.",
+      "Implemented custom dialogue boxes styled after Undertale.",
+      "Used the system to stage the presentation and control the timing of dialogue, transitions, and animation.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 3 },
     product: "University of California, Irvine",
-    title: "Turning Unity Into a Stage: Undertale Talk Show",
+    title: "Turning Unity into a Stage: Undertale Talk Show",
     date: "2025-11-09",
     description:
       "For a Games & Society course at UCI, we were tasked with creating a short interview exploring three different interpretations of Undertale's narrative through a creative medium of our choice.",
@@ -285,7 +318,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Building a Cutscene System From Scratch",
+        heading: "Building a Cutscene System from Scratch",
         passages: [
           "Rather than hardcoding the entire presentation, I developed a custom, ScriptableObject-driven cutscene system in Unity.",
           "By authoring a sequence of ScriptableObjects, I could direct scenes through a collection of reusable actions:",
@@ -320,6 +353,14 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "department-of-afterlife-management",
+    overview: "A five-day solo game jam project about an afterlife clerk who investigates souls and decides whom to reincarnate while meeting daily quotas.",
+    contributions: [
+      "Designed and programmed the investigation, judgment, and quota systems, including returning souls whose lives change after reincarnation.",
+      "Wrote NPC dialogue, backstories, and relationships. Created all visual assets, including characters, environments, interface elements, and branding.",
+      "Designed the office as an interactive interface and implemented animations, sound cues, and pitch-varied dialogue audio.",
+      "Built ScriptableObject tools in Unity to author NPC data and managed the project from prototype through submission.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 0 },
     product: "D.A.M. (Department of Afterlife Management)",
     projectContext: "Jamsepticeye",
     title: "Building D.A.M. in Five Days",
@@ -350,7 +391,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "What Do We Do With a Second Chance?",
+        heading: "What Do We Do with a Second Chance?",
         images: [
           {
             src: "https://www.image2url.com/r2/default/images/1795914932763-1d1bd100-6e34-410c-8338-c7aa33f304ce.png",
@@ -373,7 +414,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Turning an Office Into an Interface",
+        heading: "Turning an Office into an Interface",
         images: [
           {
             src: "https://www.image2url.com/r2/default/images/1795915029626-0cb4531d-242e-445a-9044-287812908fd8.png",
@@ -467,6 +508,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "dead-mans-hand",
+    overview: "A blackjack-inspired roguelike built solo in 48 hours. Players balance payouts, card sacrifices, and upgrades against a recurring financial target.",
+    contributions: [
+      "Designed the blackjack loop, graveyard card sacrifices, and upgrade economy around limited actions and recurring payments.",
+      "Programmed hand evaluation, deck and graveyard management, payouts, upgrades, and round progression.",
+      "Designed the play interface, projected earnings preview, and upgrade shop. Used available art and audio assets to focus jam time on gameplay and UI.",
+    ],
+    featuredMedia: { kind: "video", sectionIndex: 0 },
     product: "Dead Man's Hand",
     projectContext: "Fall 2025 VGDC ZotJam",
     title: "Building Dead Man's Hand",
@@ -483,7 +531,7 @@ const articles: readonly PortfolioArticle[] = [
     ],
     sections: [
       {
-        heading: "Building Upon Blackjack",
+        heading: "Building upon Blackjack",
         videoId: "7T4Osp4NHTI",
         passages: [
           "Players begin with five cards and must determine which combination gets them closest to 21. Successfully reaching 21 rewards players with money, while failing to do so incurs a financial penalty.",
@@ -492,7 +540,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Calling From Beyond the Grave",
+        heading: "Calling from Beyond the Grave",
         images: [
           {
             src: "https://www.image2url.com/r2/default/images/1795919932676-b9832c20-b1f5-4f3f-8165-8be06119d1f5.png",
@@ -534,7 +582,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Designing a Game Through UI",
+        heading: "Designing a Game through UI",
         passages: [
           "As a card game, nearly every interaction in Dead Man's Hand takes place through its interface.",
           "I organized the layout around the player's hand, financial targets, remaining actions, deck, and graveyard, giving each resource a consistent location.",
@@ -570,6 +618,13 @@ const articles: readonly PortfolioArticle[] = [
   },
   {
     id: "flamebound-level-design",
+    overview: "A level-design case study for the Grotto, the second major area of Flamebound. The plan brings combat, puzzles, exploration, and character-driven story beats into one route map.",
+    contributions: [
+      "Mapped a reference level from Deltarune Chapter 4 and defined six room archetypes for Flamebound.",
+      "Designed the Grotto’s main and optional routes, encounters, tutorials, gates, rewards, secrets, and story beats.",
+      "Revised the layout in Miro after feedback, color-coding rooms and separating the main route from optional content to make progression easier for the team to read.",
+    ],
+    featuredMedia: { kind: "image", sectionIndex: 5 },
     product: "Flamebound",
     projectContext: "Level Design Case Study",
     title: "Designing the Player's Journey",
@@ -598,7 +653,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Designing the Experience Before the Environment",
+        heading: "Designing the Experience before the Environment",
         passages: [
           "Before designing individual rooms, I learned to establish the purpose each room serves within the larger player experience.",
           "For Flamebound, I identified six primary room archetypes:",
@@ -615,7 +670,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Designing Freedom Within Structure",
+        heading: "Designing Freedom within Structure",
         passages: [
           "Another important lesson was that open environments do not need to be completely unrestricted to feel organic.",
           "Rather than designing one continuous space filled with content, I learned to compartmentalize larger environments into smaller pockets of authored experiences. Each pocket can have its own challenges, discoveries, rewards, and narrative moments while remaining connected to the larger area.",

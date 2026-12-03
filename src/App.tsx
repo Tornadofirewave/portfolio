@@ -162,9 +162,9 @@ function ThemeIcon({ theme }: { theme: "light" | "dark" }) {
   );
 }
 
-function ArticleThumbnail({ source, expanded = false }: { source: string; expanded?: boolean }) {
+function ArticleThumbnail({ source, detail = false }: { source: string; detail?: boolean }) {
   return (
-    <div className={expanded ? "article-thumbnail article-detail-thumbnail" : "article-thumbnail"}>
+    <div className={detail ? "article-thumbnail article-detail-thumbnail" : "article-thumbnail"}>
       <img
         src={source}
         alt=""
@@ -200,12 +200,114 @@ function ArticleText({ text }: { text: string }) {
   );
 }
 
+function FeaturedArticleMedia({ article }: { article: PortfolioArticle }) {
+  const [playing, setPlaying] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const playerRef = useRef<HTMLIFrameElement>(null);
+  const { kind, sectionIndex } = article.featuredMedia;
+  const section = article.sections[sectionIndex];
+  const videoId = kind === "video" ? section?.videoId : undefined;
+  const image = kind === "image" ? section?.images?.[0] : undefined;
+  const videoTitle = `${article.product} — ${section?.heading}`;
+
+  useEffect(() => {
+    if (playing) playerRef.current?.focus({ preventScroll: true });
+  }, [playing]);
+
+  return (
+    <div className="article-featured-media">
+      {videoId && (playing ? (
+        <iframe
+          ref={playerRef}
+          className="article-featured-player"
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+          title={videoTitle}
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowFullScreen
+        />
+      ) : (
+        <button
+          type="button"
+          className="article-featured-play"
+          aria-label={`Play ${videoTitle}`}
+          onClick={() => setPlaying(true)}
+        >
+          <img
+            src={previewFailed ? article.thumbnail : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+            alt=""
+            onError={() => setPreviewFailed(true)}
+          />
+          <span className="article-play-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </button>
+      ))}
+      {image && (
+        <a className="article-featured-image" href={image.src} target="_blank" rel="noreferrer">
+          <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
+          <span>View full-size image</span>
+        </a>
+      )}
+    </div>
+  );
+}
+
 function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) {
   return (
     <div className="article-detail-sections">
       {sections.map((section) => (
         <section className="article-section" key={section.heading}>
-          <h3>{section.heading}</h3>
+          <div className="article-section-copy">
+            <h4>{section.heading}</h4>
+            {section.passages.map((passage, index) => {
+              if (typeof passage === "string") {
+                return <p key={index}><ArticleText text={passage} /></p>;
+              }
+
+              if ("subheading" in passage) {
+                return <h5 key={index}>{passage.subheading}</h5>;
+              }
+
+              if ("headers" in passage) {
+                return (
+                  <div className="article-section-table-scroll" key={index}>
+                    <table className="article-section-table">
+                      <thead>
+                        <tr>
+                          {passage.headers.map((header) => <th key={header} scope="col">{header}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {passage.rows.map(([label, ...cells]) => (
+                          <tr key={label}>
+                            <th scope="row">{label}</th>
+                            {cells.map((cell, column) => <td key={column}>{cell}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              }
+
+              return (
+                <ul key={index}>
+                  {passage.map((item) =>
+                    typeof item === "string" ? (
+                      <li key={item}><ArticleText text={item} /></li>
+                    ) : (
+                      <li key={item.label}>
+                        <strong>{item.label}:</strong>{" "}{item.text}
+                      </li>
+                    ),
+                  )}
+                </ul>
+              );
+            })}
+          </div>
           {section.videoId && (
             <iframe
               className="article-section-media article-section-video"
@@ -244,51 +346,6 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
               })}
             </div>
           )}
-          {section.passages.map((passage, index) => {
-            if (typeof passage === "string") {
-              return <p key={index}><ArticleText text={passage} /></p>;
-            }
-
-            if ("subheading" in passage) {
-              return <h4 key={index}>{passage.subheading}</h4>;
-            }
-
-            if ("headers" in passage) {
-              return (
-                <div className="article-section-table-scroll" key={index}>
-                  <table className="article-section-table">
-                    <thead>
-                      <tr>
-                        {passage.headers.map((header) => <th key={header} scope="col">{header}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {passage.rows.map(([label, ...cells]) => (
-                        <tr key={label}>
-                          <th scope="row">{label}</th>
-                          {cells.map((cell, column) => <td key={column}>{cell}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              );
-            }
-
-            return (
-              <ul key={index}>
-                {passage.map((item) =>
-                  typeof item === "string" ? (
-                    <li key={item}><ArticleText text={item} /></li>
-                  ) : (
-                    <li key={item.label}>
-                      <strong>{item.label}:</strong>{" "}{item.text}
-                    </li>
-                  ),
-                )}
-              </ul>
-            );
-          })}
         </section>
       ))}
     </div>
@@ -780,29 +837,57 @@ export default function Portfolio() {
                         <strong>Collaborators:</strong>{" "}{activeArticle.collaborators.join(", ")}
                       </p>
                     )}
-                    {activeArticle.introLead && (
-                      <p className="article-detail-description"><em>{activeArticle.introLead}</em></p>
-                    )}
-                    <p className="article-detail-description">
-                      <ArticleText text={activeArticle.description} />
-                    </p>
-                    {activeArticle.intro?.map((paragraph) => (
-                      <p className="article-detail-description" key={paragraph}>
-                        <ArticleText text={paragraph} />
-                      </p>
-                    ))}
-                    {activeArticle.quote && (
-                      <figure className="article-detail-quote">
-                        <blockquote>{activeArticle.quote.text}</blockquote>
-                        <figcaption>
-                          {activeArticle.quote.speaker}{" | "}
-                          <cite>{activeArticle.quote.source}</cite>
-                        </figcaption>
-                      </figure>
-                    )}
+                    <p className="article-detail-description">{activeArticle.overview}</p>
+                    <h3 className="article-contributions-heading">My Contributions</h3>
+                    <ul className="article-contributions">
+                      {activeArticle.contributions.map((contribution) => (
+                        <li key={contribution}>{contribution}</li>
+                      ))}
+                    </ul>
+                    <button
+                      className="article-process-jump"
+                      type="button"
+                      onClick={() => {
+                        const heading = detailViewRef.current?.querySelector<HTMLElement>(".article-process-heading");
+                        heading?.focus({ preventScroll: true });
+                        heading?.scrollIntoView({ block: "start", behavior: "instant" });
+                      }}
+                    >
+                      Read the process <span aria-hidden="true">↓</span>
+                    </button>
                   </div>
-                  <ArticleThumbnail source={activeArticle.thumbnail} expanded />
-                  {activeArticle.sections && <ArticleSections sections={activeArticle.sections} />}
+                  <div className="article-showcase">
+                    <ArticleThumbnail source={activeArticle.thumbnail} detail />
+                    <FeaturedArticleMedia key={activeArticle.id} article={activeArticle} />
+                  </div>
+                  <section className="article-process" aria-labelledby="article-process-heading">
+                    <h3 className="article-process-heading" id="article-process-heading" tabIndex={-1}>
+                      The Process
+                    </h3>
+                    <div className="article-process-intro">
+                      {activeArticle.introLead && (
+                        <p className="article-detail-description"><em>{activeArticle.introLead}</em></p>
+                      )}
+                      <p className="article-detail-description">
+                        <ArticleText text={activeArticle.description} />
+                      </p>
+                      {activeArticle.intro?.map((paragraph) => (
+                        <p className="article-detail-description" key={paragraph}>
+                          <ArticleText text={paragraph} />
+                        </p>
+                      ))}
+                      {activeArticle.quote && (
+                        <figure className="article-detail-quote">
+                          <blockquote>{activeArticle.quote.text}</blockquote>
+                          <figcaption>
+                            {activeArticle.quote.speaker}{" | "}
+                            <cite>{activeArticle.quote.source}</cite>
+                          </figcaption>
+                        </figure>
+                      )}
+                    </div>
+                    <ArticleSections sections={activeArticle.sections} />
+                  </section>
                 </article>
               </div>
             )}
