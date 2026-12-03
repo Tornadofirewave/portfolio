@@ -40,7 +40,6 @@ export async function transitionArticle(
   from: HTMLElement,
   source: HTMLElement,
   showDestination: () => ArticleDestination,
-  flightContent = source,
 ) {
   const opening = direction === "open";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -48,7 +47,7 @@ export async function transitionArticle(
   const shouldMoveThumbnail =
     !reducedMotion && bounds.width > 0 && bounds.height > 0 &&
     bounds.bottom > 0 && bounds.top < window.innerHeight;
-  const flight = shouldMoveThumbnail ? flightContent.cloneNode(true) as HTMLElement : null;
+  const flight = shouldMoveThumbnail ? source.cloneNode(true) as HTMLElement : null;
   let destination: ArticleDestination | undefined;
   const animations: Animation[] = [];
   let transitionScrollTop = window.scrollY;
@@ -77,7 +76,7 @@ export async function transitionArticle(
       height: `${bounds.height}px`,
     });
     stage.after(flight);
-    if (opening) source.style.visibility = "hidden";
+    source.style.visibility = "hidden";
   }
 
   try {
@@ -86,12 +85,6 @@ export async function transitionArticle(
       fill: "forwards",
     });
     animations.push(fadeOut);
-    if (flight && !opening) {
-      animations.push(flight.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 130,
-        fill: "both",
-      }));
-    }
     await fadeOut.finished;
 
     if (!opening) handleReturnScroll();
@@ -107,7 +100,7 @@ export async function transitionArticle(
 
     if (flight) {
       const target = destination.thumbnail.getBoundingClientRect();
-      if (!opening) destination.thumbnail.style.visibility = "hidden";
+      destination.thumbnail.style.visibility = "hidden";
       const thumbnailMotion = flight.animate([
         { transform: "none" },
         {
@@ -115,15 +108,7 @@ export async function transitionArticle(
         },
       ], { duration: 340, easing: easeOut, fill: "forwards" });
       animations.push(thumbnailMotion);
-      if (opening) {
-        animations.push(flight.animate([{ opacity: 1 }, { opacity: 0 }], {
-          delay: 170,
-          duration: 170,
-          fill: "forwards",
-        }));
-      } else {
-        await thumbnailMotion.finished;
-      }
+      if (!opening) await thumbnailMotion.finished;
     }
 
     if (returnInterrupted) return;

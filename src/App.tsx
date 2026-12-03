@@ -162,9 +162,9 @@ function ThemeIcon({ theme }: { theme: "light" | "dark" }) {
   );
 }
 
-function ArticleThumbnail({ source }: { source: string }) {
+function ArticleThumbnail({ source, detail = false }: { source: string; detail?: boolean }) {
   return (
-    <div className="article-thumbnail">
+    <div className={detail ? "article-thumbnail article-detail-thumbnail" : "article-thumbnail"}>
       <img
         src={source}
         alt=""
@@ -215,7 +215,7 @@ function FeaturedArticleMedia({ article }: { article: PortfolioArticle }) {
   }, [playing]);
 
   return (
-    <div className="article-featured-media article-detail-thumbnail">
+    <div className="article-featured-media">
       {videoId && (playing ? (
         <iframe
           ref={playerRef}
@@ -260,7 +260,54 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
     <div className="article-detail-sections">
       {sections.map((section) => (
         <section className="article-section" key={section.heading}>
-          <h4>{section.heading}</h4>
+          <div className="article-section-copy">
+            <h4>{section.heading}</h4>
+            {section.passages.map((passage, index) => {
+              if (typeof passage === "string") {
+                return <p key={index}><ArticleText text={passage} /></p>;
+              }
+
+              if ("subheading" in passage) {
+                return <h5 key={index}>{passage.subheading}</h5>;
+              }
+
+              if ("headers" in passage) {
+                return (
+                  <div className="article-section-table-scroll" key={index}>
+                    <table className="article-section-table">
+                      <thead>
+                        <tr>
+                          {passage.headers.map((header) => <th key={header} scope="col">{header}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {passage.rows.map(([label, ...cells]) => (
+                          <tr key={label}>
+                            <th scope="row">{label}</th>
+                            {cells.map((cell, column) => <td key={column}>{cell}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              }
+
+              return (
+                <ul key={index}>
+                  {passage.map((item) =>
+                    typeof item === "string" ? (
+                      <li key={item}><ArticleText text={item} /></li>
+                    ) : (
+                      <li key={item.label}>
+                        <strong>{item.label}:</strong>{" "}{item.text}
+                      </li>
+                    ),
+                  )}
+                </ul>
+              );
+            })}
+          </div>
           {section.videoId && (
             <iframe
               className="article-section-media article-section-video"
@@ -299,51 +346,6 @@ function ArticleSections({ sections }: { sections: readonly ArticleSection[] }) 
               })}
             </div>
           )}
-          {section.passages.map((passage, index) => {
-            if (typeof passage === "string") {
-              return <p key={index}><ArticleText text={passage} /></p>;
-            }
-
-            if ("subheading" in passage) {
-              return <h5 key={index}>{passage.subheading}</h5>;
-            }
-
-            if ("headers" in passage) {
-              return (
-                <div className="article-section-table-scroll" key={index}>
-                  <table className="article-section-table">
-                    <thead>
-                      <tr>
-                        {passage.headers.map((header) => <th key={header} scope="col">{header}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {passage.rows.map(([label, ...cells]) => (
-                        <tr key={label}>
-                          <th scope="row">{label}</th>
-                          {cells.map((cell, column) => <td key={column}>{cell}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              );
-            }
-
-            return (
-              <ul key={index}>
-                {passage.map((item) =>
-                  typeof item === "string" ? (
-                    <li key={item}><ArticleText text={item} /></li>
-                  ) : (
-                    <li key={item.label}>
-                      <strong>{item.label}:</strong>{" "}{item.text}
-                    </li>
-                  ),
-                )}
-              </ul>
-            );
-          })}
         </section>
       ))}
     </div>
@@ -462,7 +464,7 @@ export default function Portfolio() {
         focus: origin.button,
         scrollTop: window.scrollY + origin.button.getBoundingClientRect().top - origin.viewportTop,
       };
-    }, origin.thumbnail);
+    });
   }
 
   async function syncArticleLocation() {
@@ -854,31 +856,36 @@ export default function Portfolio() {
                       Read the process <span aria-hidden="true">↓</span>
                     </button>
                   </div>
-                  <FeaturedArticleMedia key={activeArticle.id} article={activeArticle} />
+                  <div className="article-showcase">
+                    <ArticleThumbnail source={activeArticle.thumbnail} detail />
+                    <FeaturedArticleMedia key={activeArticle.id} article={activeArticle} />
+                  </div>
                   <section className="article-process" aria-labelledby="article-process-heading">
                     <h3 className="article-process-heading" id="article-process-heading" tabIndex={-1}>
                       The process
                     </h3>
-                    {activeArticle.introLead && (
-                      <p className="article-detail-description"><em>{activeArticle.introLead}</em></p>
-                    )}
-                    <p className="article-detail-description">
-                      <ArticleText text={activeArticle.description} />
-                    </p>
-                    {activeArticle.intro?.map((paragraph) => (
-                      <p className="article-detail-description" key={paragraph}>
-                        <ArticleText text={paragraph} />
+                    <div className="article-process-intro">
+                      {activeArticle.introLead && (
+                        <p className="article-detail-description"><em>{activeArticle.introLead}</em></p>
+                      )}
+                      <p className="article-detail-description">
+                        <ArticleText text={activeArticle.description} />
                       </p>
-                    ))}
-                    {activeArticle.quote && (
-                      <figure className="article-detail-quote">
-                        <blockquote>{activeArticle.quote.text}</blockquote>
-                        <figcaption>
-                          {activeArticle.quote.speaker}{" | "}
-                          <cite>{activeArticle.quote.source}</cite>
-                        </figcaption>
-                      </figure>
-                    )}
+                      {activeArticle.intro?.map((paragraph) => (
+                        <p className="article-detail-description" key={paragraph}>
+                          <ArticleText text={paragraph} />
+                        </p>
+                      ))}
+                      {activeArticle.quote && (
+                        <figure className="article-detail-quote">
+                          <blockquote>{activeArticle.quote.text}</blockquote>
+                          <figcaption>
+                            {activeArticle.quote.speaker}{" | "}
+                            <cite>{activeArticle.quote.source}</cite>
+                          </figcaption>
+                        </figure>
+                      )}
+                    </div>
                     <ArticleSections sections={activeArticle.sections} />
                   </section>
                 </article>
