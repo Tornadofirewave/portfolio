@@ -111,10 +111,10 @@ const articles: readonly PortfolioArticle[] = [
         videoId: "LB05QYl8paE",
         passages: [
           "Hurray, we got it working! But why did it feel like I was parrying wet noodles?",
-          { subheading: "Making parries feel punchy" },
+          { subheading: "Making Parries Feel Punchy" },
           "I watched GDC talks and Game Maker’s Toolkit, then replayed short clips from Expedition 33 to see what made each parry feel weighty. I used hitstop, layered sound effects, chromatic aberration, visual distortion, and particles to make the impact of a successful parry feel immediate.",
           "I also slowed the game down briefly at the start of the counterattack, giving players a moment to switch from defending to attacking.",
-          { subheading: "Showing who needs to parry" },
+          { subheading: "Showing Who Needs to Parry" },
           "Each of the three party members got their own parry key. Players now had to read who was being attacked as well as when to press the key. This made them more identifiable, not only as characters, but as game mechanics.",
           "I gave each character a distinct glow color during their parry window. A quiet tick tells players when the window opens, and I tuned projectile speed to give them time to recognize the attack and react.",
         ],
@@ -129,7 +129,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Extension: Defense Is The Best Offense",
+        heading: "Extension: Defense Is the Best Offense",
         videoId: "3oUg5H8LhnA",
         passages: [
           "I used parrying in a Collaboration skill, where party members team up for an attack. One character throws a projectile that ricochets off the enemy. Each time you parry it back, it moves faster and hits harder. The attack ends after enough bounces, or early if you miss a parry.",
@@ -224,7 +224,7 @@ const articles: readonly PortfolioArticle[] = [
     ],
     sections: [
       {
-        heading: "Designing Fear Through Observation",
+        heading: "Designing Fear through Observation",
         videoId: "ytM-0acojOQ",
         passages: [
           "Drawing inspiration from Five Nights at Freddy’s and anomaly-based horror games, I designed a gameplay loop around two distinct phases:",
@@ -237,7 +237,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Turning Five Minutes Into a Few Clicks",
+        heading: "Turning Five Minutes into a Few Clicks",
         passages: [
           "With only 48 hours to develop the game, every minute mattered.",
           "Initially, implementing an individual anomaly took approximately five minutes. Recognizing that this process would become a production bottleneck as our content library expanded, I developed custom tooling that reduced anomaly implementation to just a few clicks.",
@@ -284,7 +284,7 @@ const articles: readonly PortfolioArticle[] = [
     ],
     featuredMedia: { kind: "video", sectionIndex: 3 },
     product: "University of California, Irvine",
-    title: "Turning Unity Into a Stage: Undertale Talk Show",
+    title: "Turning Unity into a Stage: Undertale Talk Show",
     date: "2025-11-09",
     description:
       "For a Games & Society course at UCI, we were tasked with creating a short interview exploring three different interpretations of Undertale's narrative through a creative medium of our choice.",
@@ -318,7 +318,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Building a Cutscene System From Scratch",
+        heading: "Building a Cutscene System from Scratch",
         passages: [
           "Rather than hardcoding the entire presentation, I developed a custom, ScriptableObject-driven cutscene system in Unity.",
           "By authoring a sequence of ScriptableObjects, I could direct scenes through a collection of reusable actions:",
@@ -391,7 +391,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "What Do We Do With a Second Chance?",
+        heading: "What Do We Do with a Second Chance?",
         images: [
           {
             src: "https://www.image2url.com/r2/default/images/1795914932763-1d1bd100-6e34-410c-8338-c7aa33f304ce.png",
@@ -414,7 +414,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Turning an Office Into an Interface",
+        heading: "Turning an Office into an Interface",
         images: [
           {
             src: "https://www.image2url.com/r2/default/images/1795915029626-0cb4531d-242e-445a-9044-287812908fd8.png",
@@ -531,7 +531,7 @@ const articles: readonly PortfolioArticle[] = [
     ],
     sections: [
       {
-        heading: "Building Upon Blackjack",
+        heading: "Building upon Blackjack",
         videoId: "7T4Osp4NHTI",
         passages: [
           "Players begin with five cards and must determine which combination gets them closest to 21. Successfully reaching 21 rewards players with money, while failing to do so incurs a financial penalty.",
@@ -540,7 +540,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Calling From Beyond the Grave",
+        heading: "Calling from Beyond the Grave",
         images: [
           {
             src: "https://www.image2url.com/r2/default/images/1795919932676-b9832c20-b1f5-4f3f-8165-8be06119d1f5.png",
@@ -582,7 +582,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Designing a Game Through UI",
+        heading: "Designing a Game through UI",
         passages: [
           "As a card game, nearly every interaction in Dead Man's Hand takes place through its interface.",
           "I organized the layout around the player's hand, financial targets, remaining actions, deck, and graveyard, giving each resource a consistent location.",
@@ -653,7 +653,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Designing the Experience Before the Environment",
+        heading: "Designing the Experience before the Environment",
         passages: [
           "Before designing individual rooms, I learned to establish the purpose each room serves within the larger player experience.",
           "For Flamebound, I identified six primary room archetypes:",
@@ -670,7 +670,7 @@ const articles: readonly PortfolioArticle[] = [
         ],
       },
       {
-        heading: "Designing Freedom Within Structure",
+        heading: "Designing Freedom within Structure",
         passages: [
           "Another important lesson was that open environments do not need to be completely unrestricted to feel organic.",
           "Rather than designing one continuous space filled with content, I learned to compartmentalize larger environments into smaller pockets of authored experiences. Each pocket can have its own challenges, discoveries, rewards, and narrative moments while remaining connected to the larger area.",

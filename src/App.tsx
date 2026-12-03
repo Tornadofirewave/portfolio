@@ -838,7 +838,7 @@ export default function Portfolio() {
                       </p>
                     )}
                     <p className="article-detail-description">{activeArticle.overview}</p>
-                    <h3 className="article-contributions-heading">My contributions</h3>
+                    <h3 className="article-contributions-heading">My Contributions</h3>
                     <ul className="article-contributions">
                       {activeArticle.contributions.map((contribution) => (
                         <li key={contribution}>{contribution}</li>
@@ -862,7 +862,7 @@ export default function Portfolio() {
                   </div>
                   <section className="article-process" aria-labelledby="article-process-heading">
                     <h3 className="article-process-heading" id="article-process-heading" tabIndex={-1}>
-                      The process
+                      The Process
                     </h3>
                     <div className="article-process-intro">
                       {activeArticle.introLead && (
